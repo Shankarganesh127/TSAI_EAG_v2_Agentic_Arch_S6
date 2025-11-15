@@ -1,0 +1,627 @@
+2025-11-15 12:37:06,570 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.1.89:5000
+2025-11-15 12:37:06,570 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2025-11-15 12:37:40,101 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 12:37:40] "GET / HTTP/1.1" 200 -
+2025-11-15 12:37:53,894 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 12:37:53] "GET / HTTP/1.1" 200 -
+2025-11-15 12:39:52,543 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.1.89:5000
+2025-11-15 12:39:52,544 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2025-11-15 12:39:57,448 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 12:39:57] "GET / HTTP/1.1" 200 -
+2025-11-15 12:40:17,075 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 12:40:17] "GET / HTTP/1.1" 200 -
+2025-11-15 12:42:09,070 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.1.89:5000
+2025-11-15 12:42:09,071 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2025-11-15 12:42:22,666 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 12:42:22] "GET / HTTP/1.1" 200 -
+2025-11-15 12:46:11,746 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.1.89:5000
+2025-11-15 12:46:11,746 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2025-11-15 12:46:30,260 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 12:46:30] "GET / HTTP/1.1" 200 -
+2025-11-15 12:46:30,729 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 12:46:30] "GET /socket.io/?EIO=4&transport=polling&t=Pg7ZOQe HTTP/1.1" 200 -
+2025-11-15 12:46:31,588 - __main__ - INFO - Client connected
+2025-11-15 12:46:31,590 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 12:46:31] "POST /socket.io/?EIO=4&transport=polling&t=Pg7ZOgA&sid=mjCJOnxUGSfVopcqAAAA HTTP/1.1" 200 -
+2025-11-15 12:46:31,895 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 12:46:31] "GET /socket.io/?EIO=4&transport=polling&t=Pg7ZOgE&sid=mjCJOnxUGSfVopcqAAAA HTTP/1.1" 200 -
+2025-11-15 12:46:32,382 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 12:46:32] "GET /socket.io/?EIO=4&transport=polling&t=Pg7ZOo2&sid=mjCJOnxUGSfVopcqAAAA HTTP/1.1" 200 -
+2025-11-15 12:46:33,494 - __main__ - INFO - Starting new teaching session
+2025-11-15 12:46:35,841 - __main__ - INFO - Starting teacher agent...
+2025-11-15 12:46:35,845 - __main__ - ERROR - Error running teacher agent: GOOGLE_API_KEY not found
+Traceback (most recent call last):
+  File "D:\TSAI\EAGv2\EAG_v2_class_S6\EAG_v2_assignment_S6\EAG_v2_Agentic_Arch_S6\web_ui.py", line 142, in run_teacher_agent
+    loop.run_until_complete(teacher_main_with_web_io())
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\shank\AppData\Roaming\uv\python\cpython-3.13.7-windows-x86_64-none\Lib\asyncio\base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "D:\TSAI\EAGv2\EAG_v2_class_S6\EAG_v2_assignment_S6\EAG_v2_Agentic_Arch_S6\web_ui.py", line 173, in teacher_main_with_web_io
+    raise ValueError("GOOGLE_API_KEY not found")
+ValueError: GOOGLE_API_KEY not found
+2025-11-15 12:47:16,293 - __main__ - INFO - Client disconnected
+2025-11-15 12:47:16,294 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 12:47:16] "GET /socket.io/?EIO=4&transport=websocket&sid=mjCJOnxUGSfVopcqAAAA HTTP/1.1" 200 -
+2025-11-15 12:47:53,642 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.1.89:5000
+2025-11-15 12:47:53,643 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2025-11-15 12:48:00,050 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 12:48:00] "GET / HTTP/1.1" 200 -
+2025-11-15 12:48:00,136 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 12:48:00] "GET /socket.io/?EIO=4&transport=polling&t=Pg7ZkI0 HTTP/1.1" 200 -
+2025-11-15 12:48:00,301 - __main__ - INFO - Client connected
+2025-11-15 12:48:00,301 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 12:48:00] "POST /socket.io/?EIO=4&transport=polling&t=Pg7ZkIx&sid=dEvrcIOpzd0euVTxAAAA HTTP/1.1" 200 -
+2025-11-15 12:48:00,506 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 12:48:00] "GET /socket.io/?EIO=4&transport=polling&t=Pg7ZkIz&sid=dEvrcIOpzd0euVTxAAAA HTTP/1.1" 200 -
+2025-11-15 12:48:00,975 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 12:48:00] "GET /socket.io/?EIO=4&transport=polling&t=Pg7ZkQM&sid=dEvrcIOpzd0euVTxAAAA HTTP/1.1" 200 -
+2025-11-15 12:48:02,397 - __main__ - INFO - Starting new teaching session
+2025-11-15 12:48:05,334 - __main__ - INFO - Starting teacher agent...
+2025-11-15 12:48:05,340 - __main__ - ERROR - Error running teacher agent: GOOGLE_API_KEY not found. Tried loading from: D:\TSAI\EAGv2\EAG_v2_class_S6\EAG_v2_assignment_S6\EAG_v2_Agentic_Arch_S6\.env
+Traceback (most recent call last):
+  File "D:\TSAI\EAGv2\EAG_v2_class_S6\EAG_v2_assignment_S6\EAG_v2_Agentic_Arch_S6\web_ui.py", line 142, in run_teacher_agent
+    loop.run_until_complete(teacher_main_with_web_io())
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\shank\AppData\Roaming\uv\python\cpython-3.13.7-windows-x86_64-none\Lib\asyncio\base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "D:\TSAI\EAGv2\EAG_v2_class_S6\EAG_v2_assignment_S6\EAG_v2_Agentic_Arch_S6\web_ui.py", line 175, in teacher_main_with_web_io
+    raise ValueError(f"GOOGLE_API_KEY not found. Tried loading from: {env_path}")
+ValueError: GOOGLE_API_KEY not found. Tried loading from: D:\TSAI\EAGv2\EAG_v2_class_S6\EAG_v2_assignment_S6\EAG_v2_Agentic_Arch_S6\.env
+2025-11-15 12:48:43,982 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.1.89:5000
+2025-11-15 12:48:43,982 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2025-11-15 12:49:12,199 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 12:49:12] "GET / HTTP/1.1" 200 -
+2025-11-15 12:49:12,281 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 12:49:12] "GET /socket.io/?EIO=4&transport=polling&t=Pg7Z_vH HTTP/1.1" 200 -
+2025-11-15 12:49:12,439 - __main__ - INFO - Client connected
+2025-11-15 12:49:12,440 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 12:49:12] "POST /socket.io/?EIO=4&transport=polling&t=Pg7Z_v-&sid=p2fZ-oA5SO5_L40BAAAA HTTP/1.1" 200 -
+2025-11-15 12:49:12,636 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 12:49:12] "GET /socket.io/?EIO=4&transport=polling&t=Pg7Z_w0&sid=p2fZ-oA5SO5_L40BAAAA HTTP/1.1" 200 -
+2025-11-15 12:49:12,969 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 12:49:12] "GET /socket.io/?EIO=4&transport=polling&t=Pg7Z__I&sid=p2fZ-oA5SO5_L40BAAAA HTTP/1.1" 200 -
+2025-11-15 12:49:13,647 - __main__ - INFO - Starting new teaching session
+2025-11-15 12:49:15,768 - __main__ - INFO - Starting teacher agent...
+2025-11-15 12:49:27,827 - __main__ - INFO - User message queued: Shankar
+2025-11-15 12:49:39,143 - teacher_agent - INFO -    Intent: asking_question
+2025-11-15 12:49:40,140 - __main__ - INFO - Sending LLM output to web: Hi Shankar! It's nice to meet you. I see your name is Shankar. Is there anything you'd like to learn...
+2025-11-15 12:50:54,363 - __main__ - INFO - User message queued: just surprise with any topic as your wish
+2025-11-15 12:51:05,710 - teacher_agent - INFO -    Intent: ending_session
+2025-11-15 12:51:06,831 - __main__ - INFO - Sending LLM output to web: Okay, Shankar, since you're up for a surprise, how about we explore something super cool: biolumines...
+2025-11-15 12:51:20,877 - __main__ - INFO - Sending LLM output to web: Thank you for learning with me today! Session complete....
+2025-11-15 12:51:44,484 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.1.89:5000
+2025-11-15 12:51:44,485 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2025-11-15 12:51:44,600 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 12:51:44] "GET /socket.io/?EIO=4&transport=polling&t=Pg7aaaZ HTTP/1.1" 200 -
+2025-11-15 12:51:44,860 - __main__ - INFO - Client connected
+2025-11-15 12:51:44,861 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 12:51:44] "POST /socket.io/?EIO=4&transport=polling&t=Pg7ab5S&sid=rgmQ-L-lV56gYYiGAAAA HTTP/1.1" 200 -
+2025-11-15 12:51:44,918 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 12:51:44] "GET /socket.io/?EIO=4&transport=polling&t=Pg7ab5S.0&sid=rgmQ-L-lV56gYYiGAAAA HTTP/1.1" 200 -
+2025-11-15 12:51:44,939 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 12:51:44] "GET /socket.io/?EIO=4&transport=polling&t=Pg7abAW&sid=rgmQ-L-lV56gYYiGAAAA HTTP/1.1" 200 -
+2025-11-15 12:51:49,633 - __main__ - INFO - Client disconnected
+2025-11-15 12:51:49,634 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 12:51:49] "GET /socket.io/?EIO=4&transport=websocket&sid=rgmQ-L-lV56gYYiGAAAA HTTP/1.1" 200 -
+2025-11-15 12:51:59,581 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 12:51:59] "GET / HTTP/1.1" 200 -
+2025-11-15 12:51:59,669 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 12:51:59] "GET /socket.io/?EIO=4&transport=polling&t=Pg7aeml HTTP/1.1" 200 -
+2025-11-15 12:51:59,849 - __main__ - INFO - Client connected
+2025-11-15 12:51:59,850 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 12:51:59] "POST /socket.io/?EIO=4&transport=polling&t=Pg7aenH&sid=IqDHDwyaauIXUhSNAAAC HTTP/1.1" 200 -
+2025-11-15 12:52:00,021 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 12:52:00] "GET /socket.io/?EIO=4&transport=polling&t=Pg7aenI&sid=IqDHDwyaauIXUhSNAAAC HTTP/1.1" 200 -
+2025-11-15 12:52:00,390 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 12:52:00] "GET /socket.io/?EIO=4&transport=polling&t=Pg7aesu&sid=IqDHDwyaauIXUhSNAAAC HTTP/1.1" 200 -
+2025-11-15 12:52:01,428 - __main__ - INFO - Starting new teaching session
+2025-11-15 12:52:04,621 - __main__ - INFO - Starting teacher agent...
+2025-11-15 12:52:06,146 - __main__ - INFO - Sending LLM output to web: 👋 Welcome! I'm your Teacher Agent. I'm here to help you learn something new today!
+
+Let's start by g...
+2025-11-15 12:52:26,499 - __main__ - INFO - User message queued: shankar
+2025-11-15 12:52:33,389 - teacher_agent - INFO - 
+🔍 PERCEPTION: Extracted 1 fact(s) from user input
+2025-11-15 12:52:33,390 - teacher_agent - INFO - 💾 MEMORY: Retrieved 1 fact(s)
+2025-11-15 12:52:33,391 - teacher_agent - INFO - 💾 MEMORY: Retrieved 1 fact(s)
+2025-11-15 12:52:38,573 - teacher_agent - INFO - 
+🎯 DECISION: **Decision Summary:**
+
+The user's intent is likely to confirm or provide their n...
+2025-11-15 12:52:38,574 - teacher_agent - INFO -    Intent: asking_question
+2025-11-15 12:52:39,723 - __main__ - INFO - Sending LLM output to web: Hello Shankar! It's great to have you here. To make our learning sessions even better, could you tel...
+2025-11-15 12:53:08,823 - __main__ - INFO - User message queued: i need to learn with fun
+2025-11-15 12:53:13,882 - teacher_agent - INFO - 
+🔍 PERCEPTION: Extracted 3 fact(s) from user input
+2025-11-15 12:53:13,884 - teacher_agent - INFO - 💾 MEMORY: Retrieved 3 fact(s)
+2025-11-15 12:53:13,885 - teacher_agent - INFO - 💾 MEMORY: Retrieved 3 fact(s)
+2025-11-15 12:53:19,851 - teacher_agent - INFO - 
+🎯 DECISION: **Decision Summary:**
+
+Shankar is reiterating his need for a fun learning experi...
+2025-11-15 12:53:19,853 - teacher_agent - INFO -    Intent: wants_to_learn
+2025-11-15 12:53:36,067 - __main__ - INFO - Sending LLM output to web: Hey Shankar! I hear you – learning should definitely be fun! To make it awesome for you, tell me a b...
+2025-11-15 12:54:14,479 - __main__ - INFO - User message queued: i am 35, can i know about GPUs?
+2025-11-15 12:54:20,956 - teacher_agent - INFO - 
+🔍 PERCEPTION: Extracted 6 fact(s) from user input
+2025-11-15 12:54:20,957 - teacher_agent - INFO - 💾 MEMORY: Retrieved 6 fact(s)
+2025-11-15 12:54:20,958 - teacher_agent - INFO - 💾 MEMORY: Retrieved 6 fact(s)
+2025-11-15 12:54:26,275 - teacher_agent - INFO - 
+🎯 DECISION: **Decision Summary:**
+
+Shankar wants to learn about GPUs and has reiterated his ...
+2025-11-15 12:54:26,276 - teacher_agent - INFO -    Intent: wants_to_learn
+2025-11-15 12:54:27,308 - __main__ - INFO - Sending LLM output to web: Hi Shankar! Absolutely, age is just a number when it comes to learning cool new things. GPUs are def...
+2025-11-15 12:54:35,322 - __main__ - INFO - Sending LLM output to web: Thank you for learning with me today! Session complete....
+2025-11-15 12:55:24,615 - __main__ - INFO - Client disconnected
+2025-11-15 12:55:24,616 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 12:55:24] "GET /socket.io/?EIO=4&transport=websocket&sid=IqDHDwyaauIXUhSNAAAC HTTP/1.1" 200 -
+2025-11-15 12:59:58,171 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.1.89:5000
+2025-11-15 12:59:58,171 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2025-11-15 13:00:09,740 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 13:00:09] "GET / HTTP/1.1" 200 -
+2025-11-15 13:00:09,827 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 13:00:09] "GET /socket.io/?EIO=4&transport=polling&t=Pg7cWRR HTTP/1.1" 200 -
+2025-11-15 13:00:09,984 - __main__ - INFO - Client connected
+2025-11-15 13:00:09,985 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 13:00:09] "POST /socket.io/?EIO=4&transport=polling&t=Pg7cWSS&sid=LlCQ5HIWrwHLFbqTAAAA HTTP/1.1" 200 -
+2025-11-15 13:00:10,221 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 13:00:10] "GET /socket.io/?EIO=4&transport=polling&t=Pg7cWSX&sid=LlCQ5HIWrwHLFbqTAAAA HTTP/1.1" 200 -
+2025-11-15 13:00:10,810 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 13:00:10] "GET /socket.io/?EIO=4&transport=polling&t=Pg7cWbt&sid=LlCQ5HIWrwHLFbqTAAAA HTTP/1.1" 200 -
+2025-11-15 13:00:11,608 - __main__ - INFO - Starting new teaching session
+2025-11-15 13:00:16,195 - __main__ - INFO - Starting teacher agent...
+2025-11-15 13:00:17,927 - __main__ - INFO - Sending LLM output to web: 👋 Welcome! I'm your Teacher Agent. I'm here to help you learn something new today!
+
+Let's start by g...
+2025-11-15 13:00:26,651 - __main__ - INFO - User message queued: Shankar
+2025-11-15 13:00:32,482 - teacher_agent - INFO - 
+🔍 PERCEPTION: Extracted 1 fact(s) from user input
+2025-11-15 13:00:32,483 - teacher_agent - INFO - 💾 MEMORY: Retrieved 1 fact(s)
+2025-11-15 13:00:32,485 - teacher_agent - INFO - 💾 MEMORY: Retrieved 1 fact(s)
+2025-11-15 13:00:36,563 - teacher_agent - INFO - 
+🎯 DECISION: Decision Summary: The user provided a name and their intent is unclear. The AI t...
+2025-11-15 13:00:36,564 - teacher_agent - INFO -    Intent: asking_question
+2025-11-15 13:00:37,349 - __main__ - INFO - Sending LLM output to web: Hi Shankar, nice to meet you! Is there anything you'd like to learn or discuss today? Maybe somethin...
+2025-11-15 13:01:33,164 - __main__ - INFO - User message queued: can you teach me about bacteria?
+2025-11-15 13:01:38,078 - teacher_agent - INFO - 
+🔍 PERCEPTION: Extracted 3 fact(s) from user input
+2025-11-15 13:01:38,079 - teacher_agent - INFO - 💾 MEMORY: Retrieved 3 fact(s)
+2025-11-15 13:01:38,080 - teacher_agent - INFO - 💾 MEMORY: Retrieved 3 fact(s)
+2025-11-15 13:01:42,151 - teacher_agent - INFO - 
+🎯 DECISION: Decision Summary: The user wants to learn about bacteria and is directly asking ...
+2025-11-15 13:01:42,153 - teacher_agent - INFO -    Intent: asking_question
+2025-11-15 13:01:42,850 - __main__ - INFO - Sending LLM output to web: Hey there! I can definitely teach you about bacteria. But first, what's your name and what are you h...
+2025-11-15 13:02:20,840 - __main__ - INFO - User message queued: As i mentioned before my name is shankar
+2025-11-15 13:02:25,816 - teacher_agent - INFO - 
+🔍 PERCEPTION: Extracted 5 fact(s) from user input
+2025-11-15 13:02:25,818 - teacher_agent - INFO - 💾 MEMORY: Retrieved 5 fact(s)
+2025-11-15 13:02:25,819 - teacher_agent - INFO - 💾 MEMORY: Retrieved 5 fact(s)
+2025-11-15 13:02:26,458 - teacher_agent - INFO - 
+🎯 DECISION: Continue conversation naturally based on user input....
+2025-11-15 13:02:26,459 - teacher_agent - INFO -    Intent: general_conversation
+2025-11-15 13:02:32,395 - __main__ - INFO - Sending LLM output to web: Hi Shankar, it's great to be chatting with you again! So, we know your name. Is there anything else ...
+2025-11-15 13:03:00,328 - __main__ - INFO - User message queued: I like to know about bacteria
+2025-11-15 13:03:05,221 - teacher_agent - INFO - 
+🔍 PERCEPTION: Extracted 7 fact(s) from user input
+2025-11-15 13:03:05,222 - teacher_agent - INFO - 💾 MEMORY: Retrieved 7 fact(s)
+2025-11-15 13:03:05,223 - teacher_agent - INFO - 💾 MEMORY: Retrieved 7 fact(s)
+2025-11-15 13:03:10,006 - teacher_agent - INFO - 
+🎯 DECISION: **Decision Summary:** The user intends to learn about bacteria. The next action ...
+2025-11-15 13:03:10,007 - teacher_agent - INFO -    Intent: asking_question
+2025-11-15 13:03:10,985 - __main__ - INFO - Sending LLM output to web: Hi Shankar! Great to meet you. I see you're interested in learning about bacteria. That's awesome!
+
+...
+2025-11-15 13:03:40,468 - __main__ - INFO - User message queued: i am 35, just to know about interesting facts
+2025-11-15 13:03:44,395 - teacher_agent - INFO - 
+🔍 PERCEPTION: Extracted 10 fact(s) from user input
+2025-11-15 13:03:44,396 - teacher_agent - INFO - 💾 MEMORY: Retrieved 10 fact(s)
+2025-11-15 13:03:44,397 - teacher_agent - INFO - 💾 MEMORY: Retrieved 10 fact(s)
+2025-11-15 13:03:49,244 - teacher_agent - INFO - 
+🎯 DECISION: **Decision Summary:**
+
+The user's intent is to reinforce their desire to learn i...
+2025-11-15 13:03:49,246 - teacher_agent - INFO -    Intent: wants_to_learn
+2025-11-15 13:03:50,226 - __main__ - INFO - Sending LLM output to web: Okay, great! Since you're 35 and interested in interesting facts, especially about bacteria, here's ...
+2025-11-15 13:04:36,111 - __main__ - INFO - User message queued: can you let me know about that bacteria which eats plastics?
+2025-11-15 13:04:42,343 - teacher_agent - INFO - 
+🔍 PERCEPTION: Extracted 13 fact(s) from user input
+2025-11-15 13:04:42,345 - teacher_agent - INFO - 💾 MEMORY: Retrieved 13 fact(s)
+2025-11-15 13:04:42,346 - teacher_agent - INFO - 💾 MEMORY: Retrieved 13 fact(s)
+2025-11-15 13:04:47,169 - teacher_agent - INFO - 
+🎯 DECISION: **Decision Summary:**
+
+The user's intent is to learn about plastic-eating bacter...
+2025-11-15 13:04:47,171 - teacher_agent - INFO -    Intent: wants_to_learn
+2025-11-15 13:04:48,197 - __main__ - INFO - Sending LLM output to web: Hey Shankar! I remember you were curious about bacteria. It's awesome you're interested in plastic-e...
+2025-11-15 13:06:01,520 - __main__ - INFO - User message queued: I need to know just to understand how that bacteria do, its name and research details and so
+2025-11-15 13:06:09,552 - teacher_agent - INFO - 
+🔍 PERCEPTION: Extracted 17 fact(s) from user input
+2025-11-15 13:06:09,553 - teacher_agent - INFO - 💾 MEMORY: Retrieved 17 fact(s)
+2025-11-15 13:06:09,554 - teacher_agent - INFO - 💾 MEMORY: Retrieved 17 fact(s)
+2025-11-15 13:06:15,152 - teacher_agent - INFO - 
+🎯 DECISION: **Decision Summary:**
+
+The user's intent is to gain a comprehensive understandin...
+2025-11-15 13:06:15,153 - teacher_agent - INFO -    Intent: wants_to_learn
+2025-11-15 13:06:16,274 - __main__ - INFO - Sending LLM output to web: Hi Shankar! It's great to hear you're still curious about bacteria. Plastic-eating bacteria are supe...
+2025-11-15 13:06:44,432 - __main__ - INFO - User message queued: yes
+2025-11-15 13:06:44,433 - teacher_agent - INFO - 💾 MEMORY: Retrieved 20 fact(s)
+2025-11-15 13:06:44,434 - teacher_agent - INFO - 💾 MEMORY: Retrieved 20 fact(s)
+2025-11-15 13:06:50,517 - teacher_agent - INFO - 
+🎯 DECISION: **Decision Summary:**
+
+The user's intent is to affirm a previous statement, like...
+2025-11-15 13:06:50,519 - teacher_agent - INFO -    Intent: asking_question
+2025-11-15 13:06:51,607 - __main__ - INFO - Sending LLM output to web: Great, Shankar! Since you're interested in *Ideonella sakaiensis*, let's learn about it in 5 easy st...
+2025-11-15 13:07:52,674 - __main__ - INFO - User message queued: Yes, we get water bottles in supermarkets
+2025-11-15 13:07:59,052 - teacher_agent - INFO - 
+🔍 PERCEPTION: Extracted 22 fact(s) from user input
+2025-11-15 13:07:59,053 - teacher_agent - INFO - 💾 MEMORY: Retrieved 22 fact(s)
+2025-11-15 13:07:59,054 - teacher_agent - INFO - 💾 MEMORY: Retrieved 22 fact(s)
+2025-11-15 13:08:05,071 - teacher_agent - INFO - 
+🎯 DECISION: **Decision Summary:** The user is currently confirming information about water b...
+2025-11-15 13:08:05,073 - teacher_agent - INFO -    Intent: asking_question
+2025-11-15 13:08:06,003 - __main__ - INFO - Sending LLM output to web: Yes, that's correct, Shankar, water bottles are readily available in supermarkets. And as we discuss...
+2025-11-15 13:08:25,905 - __main__ - INFO - User message queued: yes
+2025-11-15 13:08:25,906 - teacher_agent - INFO - 💾 MEMORY: Retrieved 23 fact(s)
+2025-11-15 13:08:25,908 - teacher_agent - INFO - 💾 MEMORY: Retrieved 23 fact(s)
+2025-11-15 13:08:31,871 - teacher_agent - INFO - 
+🎯 DECISION: **Decision Summary:** The user's intent is to confirm or agree with the previous...
+2025-11-15 13:08:31,872 - teacher_agent - INFO -    Intent: asking_question
+2025-11-15 13:08:32,755 - __main__ - INFO - Sending LLM output to web: Great! I'm glad you're ready to learn more.
+
+One example of a plastic-eating bacteria is called *Ide...
+2025-11-15 13:08:49,575 - __main__ - INFO - User message queued: yes
+2025-11-15 13:08:49,576 - teacher_agent - INFO - 💾 MEMORY: Retrieved 24 fact(s)
+2025-11-15 13:08:49,577 - teacher_agent - INFO - 💾 MEMORY: Retrieved 24 fact(s)
+2025-11-15 13:08:53,595 - teacher_agent - INFO - 
+🎯 DECISION: **Decision Summary:** The user's intent is to confirm or agree with the previous...
+2025-11-15 13:08:53,596 - teacher_agent - INFO -    Intent: asking_question
+2025-11-15 13:08:55,207 - __main__ - INFO - Sending LLM output to web: Okay, Shankar! Since you're interested in plastic-eating bacteria, let's dive right in!
+
+These tiny ...
+2025-11-15 13:09:37,186 - __main__ - INFO - User message queued: Yes, start
+2025-11-15 13:09:41,522 - teacher_agent - INFO - 
+🔍 PERCEPTION: Extracted 26 fact(s) from user input
+2025-11-15 13:09:41,523 - teacher_agent - INFO - 💾 MEMORY: Retrieved 26 fact(s)
+2025-11-15 13:09:41,524 - teacher_agent - INFO - 💾 MEMORY: Retrieved 26 fact(s)
+2025-11-15 13:09:45,868 - teacher_agent - INFO - 
+🎯 DECISION: **Decision Summary:**
+    The user's intent is to begin learning about plastic-e...
+2025-11-15 13:09:45,869 - teacher_agent - INFO -    Intent: wants_to_learn
+2025-11-15 13:09:47,287 - __main__ - INFO - Sending LLM output to web: Great, Shankar! Let's dive into the fascinating world of bacteria, especially those that eat plastic...
+2025-11-15 13:10:19,958 - __main__ - INFO - User message queued: Yes
+2025-11-15 13:10:19,960 - teacher_agent - INFO - 💾 MEMORY: Retrieved 27 fact(s)
+2025-11-15 13:10:19,961 - teacher_agent - INFO - 💾 MEMORY: Retrieved 27 fact(s)
+2025-11-15 13:10:25,722 - teacher_agent - INFO - 
+🎯 DECISION: **Decision Summary:**
+
+The user's intent is to confirm their agreement with the ...
+2025-11-15 13:10:25,724 - teacher_agent - INFO -    Intent: asking_question
+2025-11-15 13:10:27,145 - __main__ - INFO - Sending LLM output to web: Awesome, Shankar! I'm excited you're ready to dive in. Since you're interested in plastic-eating bac...
+2025-11-15 13:10:52,899 - __main__ - INFO - User message queued: how they breakdown plastic
+2025-11-15 13:10:59,489 - teacher_agent - INFO - 
+🔍 PERCEPTION: Extracted 29 fact(s) from user input
+2025-11-15 13:10:59,491 - teacher_agent - INFO - 💾 MEMORY: Retrieved 29 fact(s)
+2025-11-15 13:10:59,492 - teacher_agent - INFO - 💾 MEMORY: Retrieved 29 fact(s)
+2025-11-15 13:11:07,042 - teacher_agent - INFO - 
+🎯 DECISION: **Decision Summary:**
+
+The user's intent is to understand the specific process b...
+2025-11-15 13:11:07,043 - teacher_agent - INFO -    Intent: wants_to_learn
+2025-11-15 13:11:09,956 - __main__ - INFO - Sending LLM output to web: That's a great question, Shankar! It's really cool how some tiny bacteria can munch on something as ...
+2025-11-15 13:14:18,055 - __main__ - INFO - User message queued: exit
+2025-11-15 13:14:18,057 - teacher_agent - INFO - 💾 MEMORY: Retrieved 30 fact(s)
+2025-11-15 13:14:18,058 - teacher_agent - INFO - 💾 MEMORY: Retrieved 30 fact(s)
+2025-11-15 13:14:23,033 - __main__ - INFO - Client disconnected
+2025-11-15 13:14:23,034 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 13:14:23] "GET /socket.io/?EIO=4&transport=websocket&sid=LlCQ5HIWrwHLFbqTAAAA HTTP/1.1" 200 -
+2025-11-15 13:14:23,154 - teacher_agent - INFO - 
+🎯 DECISION: **Decision Summary:** The user's intent is to end the conversation. The teacher ...
+2025-11-15 13:14:23,154 - teacher_agent - INFO -    Intent: wants_to_learn
+2025-11-15 13:14:24,044 - __main__ - INFO - Sending LLM output to web: Okay, Shankar! Thanks for exploring the world of plastic-eating bacteria with me. I hope you learned...
+2025-11-15 13:15:12,354 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.1.89:5000
+2025-11-15 13:15:12,356 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2025-11-15 13:15:15,892 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 13:15:15] "GET / HTTP/1.1" 200 -
+2025-11-15 13:15:16,101 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 13:15:16] "GET /socket.io/?EIO=4&transport=polling&t=Pg7fzhR HTTP/1.1" 200 -
+2025-11-15 13:15:16,214 - __main__ - INFO - Client connected
+2025-11-15 13:15:16,216 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 13:15:16] "POST /socket.io/?EIO=4&transport=polling&t=Pg7fzix&sid=o2wAA7YouMtvZ7dWAAAA HTTP/1.1" 200 -
+2025-11-15 13:15:16,550 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 13:15:16] "GET /socket.io/?EIO=4&transport=polling&t=Pg7fziz&sid=o2wAA7YouMtvZ7dWAAAA HTTP/1.1" 200 -
+2025-11-15 13:15:17,042 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 13:15:17] "GET /socket.io/?EIO=4&transport=polling&t=Pg7fzro&sid=o2wAA7YouMtvZ7dWAAAA HTTP/1.1" 200 -
+2025-11-15 13:15:17,399 - __main__ - INFO - Starting new teaching session
+2025-11-15 13:15:21,453 - __main__ - INFO - Starting teacher agent...
+2025-11-15 13:15:23,968 - __main__ - INFO - Sending LLM output to web: 👋 Welcome! I'm your Teacher Agent. I'm here to help you learn something new today!
+
+Let's start by g...
+2025-11-15 13:15:35,839 - __main__ - INFO - User message queued: Shankar
+2025-11-15 13:15:41,119 - teacher_agent - INFO - 
+🔍 PERCEPTION: Extracted 1 fact(s) from user input
+2025-11-15 13:15:41,119 - teacher_agent - INFO - 💾 MEMORY: Retrieved 1 fact(s)
+2025-11-15 13:15:41,120 - teacher_agent - INFO - 💾 MEMORY: Retrieved 1 fact(s)
+2025-11-15 13:15:46,928 - teacher_agent - INFO - 
+🎯 DECISION: **Decision Summary:**
+
+The user's intent is likely to inquire further about the ...
+2025-11-15 13:15:46,929 - teacher_agent - INFO -    Intent: asking_question
+2025-11-15 13:15:48,117 - __main__ - INFO - Sending LLM output to web: Hey Shankar! Great to have you.
+
+I need to know your age before we get started. How old are you?...
+2025-11-15 13:15:59,011 - __main__ - INFO - User message queued: 35
+2025-11-15 13:15:59,014 - teacher_agent - INFO - 💾 MEMORY: Retrieved 2 fact(s)
+2025-11-15 13:15:59,016 - teacher_agent - INFO - 💾 MEMORY: Retrieved 2 fact(s)
+2025-11-15 13:16:04,379 - teacher_agent - INFO - 
+🎯 DECISION: **Decision Summary:** The user's intent is likely to confirm the system remember...
+2025-11-15 13:16:04,380 - teacher_agent - INFO -    Intent: asking_question
+2025-11-15 13:16:04,958 - __main__ - INFO - Sending LLM output to web: Okay, 35. What topic would you like to learn about today, Shankar?...
+2025-11-15 13:16:53,372 - __main__ - INFO - User message queued: plastic eating bacteria
+2025-11-15 13:16:58,671 - teacher_agent - INFO - 
+🔍 PERCEPTION: Extracted 4 fact(s) from user input
+2025-11-15 13:16:58,672 - teacher_agent - INFO - 💾 MEMORY: Retrieved 4 fact(s)
+2025-11-15 13:16:58,674 - teacher_agent - INFO - 💾 MEMORY: Retrieved 4 fact(s)
+2025-11-15 13:17:04,135 - teacher_agent - INFO - 
+🎯 DECISION: **Decision Summary:**
+
+The user is consistently expressing interest in plastic-e...
+2025-11-15 13:17:04,136 - teacher_agent - INFO -    Intent: asking_question
+2025-11-15 13:17:05,073 - __main__ - INFO - Sending LLM output to web: Okay, Shankar, I see you're really interested in plastic-eating bacteria!
+
+Now that I know what topi...
+2025-11-15 13:17:17,715 - __main__ - INFO - User message queued: yes
+2025-11-15 13:17:17,716 - teacher_agent - INFO - 💾 MEMORY: Retrieved 5 fact(s)
+2025-11-15 13:17:17,717 - teacher_agent - INFO - 💾 MEMORY: Retrieved 5 fact(s)
+2025-11-15 13:17:22,903 - teacher_agent - INFO - 
+🎯 DECISION: **Decision Summary:** The user's intent is likely to confirm or agree with a pre...
+2025-11-15 13:17:22,904 - teacher_agent - INFO -    Intent: asking_question
+2025-11-15 13:17:23,741 - __main__ - INFO - Sending LLM output to web: Okay, Shankar! Great, so we're all set to learn about plastic-eating bacteria!
+
+Plastic-eating bacte...
+2025-11-15 13:17:40,984 - __main__ - INFO - User message queued: yes
+2025-11-15 13:17:40,986 - teacher_agent - INFO - 💾 MEMORY: Retrieved 6 fact(s)
+2025-11-15 13:17:40,987 - teacher_agent - INFO - 💾 MEMORY: Retrieved 6 fact(s)
+2025-11-15 13:17:46,258 - teacher_agent - INFO - 
+🎯 DECISION: **Decision Summary:** The user is confirming something related to the topic of p...
+2025-11-15 13:17:46,259 - teacher_agent - INFO -    Intent: asking_question
+2025-11-15 13:17:47,332 - __main__ - INFO - Sending LLM output to web: Great! Since you're interested in plastic-eating bacteria, let's dive in.
+
+Plastic-eating bacteria c...
+2025-11-15 13:18:01,841 - __main__ - INFO - User message queued: yes
+2025-11-15 13:18:01,842 - teacher_agent - INFO - 💾 MEMORY: Retrieved 7 fact(s)
+2025-11-15 13:18:01,843 - teacher_agent - INFO - 💾 MEMORY: Retrieved 7 fact(s)
+2025-11-15 13:18:05,876 - teacher_agent - INFO - 
+🎯 DECISION: Here's my decision:
+
+1.  **User Intent:** The user's intent is to confirm or agr...
+2025-11-15 13:18:05,878 - teacher_agent - INFO -    Intent: asking_question
+2025-11-15 13:18:06,754 - __main__ - INFO - Sending LLM output to web: Great! Since you're interested in plastic-eating bacteria, let's dive in! These are tiny organisms t...
+2025-11-15 13:19:47,008 - __main__ - INFO - Client disconnected
+2025-11-15 13:19:47,009 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 13:19:47] "GET /socket.io/?EIO=4&transport=websocket&sid=o2wAA7YouMtvZ7dWAAAA HTTP/1.1" 200 -
+2025-11-15 13:42:30,804 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.1.89:5000
+2025-11-15 13:42:30,805 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2025-11-15 13:42:39,059 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 13:42:39] "GET / HTTP/1.1" 200 -
+2025-11-15 13:42:39,171 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 13:42:39] "GET /socket.io/?EIO=4&transport=polling&t=Pg7mEqt HTTP/1.1" 200 -
+2025-11-15 13:42:39,287 - __main__ - INFO - Client connected
+2025-11-15 13:42:39,288 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 13:42:39] "POST /socket.io/?EIO=4&transport=polling&t=Pg7mErd&sid=gFUWFinKCBtCsu89AAAA HTTP/1.1" 200 -
+2025-11-15 13:42:39,533 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 13:42:39] "GET /socket.io/?EIO=4&transport=polling&t=Pg7mEre&sid=gFUWFinKCBtCsu89AAAA HTTP/1.1" 200 -
+2025-11-15 13:42:39,866 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 13:42:39] "GET /socket.io/?EIO=4&transport=polling&t=Pg7mEwx&sid=gFUWFinKCBtCsu89AAAA HTTP/1.1" 200 -
+2025-11-15 13:42:43,379 - __main__ - INFO - Starting new teaching session
+2025-11-15 13:42:46,176 - __main__ - INFO - Starting teacher agent...
+2025-11-15 13:42:47,809 - __main__ - INFO - Sending LLM output to web: 👋 Welcome! I'm your Teacher Agent. I'm here to help you learn something new today!
+
+Let's start by g...
+2025-11-15 13:42:47,824 - __main__ - INFO - Sending LLM output to web: 👋 Welcome! I'm your Teacher Agent. Let's start learning!...
+2025-11-15 13:45:09,774 - __main__ - INFO - Client disconnected
+2025-11-15 13:45:09,775 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 13:45:09] "GET /socket.io/?EIO=4&transport=websocket&sid=gFUWFinKCBtCsu89AAAA HTTP/1.1" 200 -
+2025-11-15 13:46:08,543 - __main__ - INFO - Sending LLM output to web: Thank you for learning with me today! Session complete....
+2025-11-15 13:46:51,561 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.1.89:5000
+2025-11-15 13:46:51,563 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2025-11-15 13:46:58,848 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 13:46:58] "GET / HTTP/1.1" 200 -
+2025-11-15 13:46:58,972 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 13:46:58] "GET /socket.io/?EIO=4&transport=polling&t=Pg7nEGJ HTTP/1.1" 200 -
+2025-11-15 13:46:59,102 - __main__ - INFO - Client connected
+2025-11-15 13:46:59,103 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 13:46:59] "POST /socket.io/?EIO=4&transport=polling&t=Pg7nEHK&sid=uU-nuWmc-CgsQfFOAAAA HTTP/1.1" 200 -
+2025-11-15 13:46:59,356 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 13:46:59] "GET /socket.io/?EIO=4&transport=polling&t=Pg7nEHL&sid=uU-nuWmc-CgsQfFOAAAA HTTP/1.1" 200 -
+2025-11-15 13:46:59,996 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 13:46:59] "GET /socket.io/?EIO=4&transport=polling&t=Pg7nERG&sid=uU-nuWmc-CgsQfFOAAAA HTTP/1.1" 200 -
+2025-11-15 13:47:01,819 - __main__ - INFO - Starting new teaching session
+2025-11-15 13:47:04,459 - __main__ - INFO - Starting teacher agent...
+2025-11-15 13:47:13,844 - teacher_agent - INFO - 
+🔍 PERCEPTION: Extracted 1 fact(s) from user input
+2025-11-15 13:47:13,844 - teacher_agent - INFO - 💾 MEMORY: Retrieved 1 fact(s)
+2025-11-15 13:47:13,845 - teacher_agent - INFO - 💾 MEMORY: Retrieved 1 fact(s)
+2025-11-15 13:48:06,213 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.1.89:5000
+2025-11-15 13:48:06,213 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2025-11-15 13:48:09,536 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 13:48:09] "GET / HTTP/1.1" 200 -
+2025-11-15 13:48:09,638 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 13:48:09] "GET /socket.io/?EIO=4&transport=polling&t=Pg7nVWV HTTP/1.1" 200 -
+2025-11-15 13:48:09,800 - __main__ - INFO - Client connected
+2025-11-15 13:48:09,801 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 13:48:09] "POST /socket.io/?EIO=4&transport=polling&t=Pg7nVXM&sid=mPbvc4bctId1O6GEAAAA HTTP/1.1" 200 -
+2025-11-15 13:48:10,003 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 13:48:10] "GET /socket.io/?EIO=4&transport=polling&t=Pg7nVXN&sid=mPbvc4bctId1O6GEAAAA HTTP/1.1" 200 -
+2025-11-15 13:48:10,434 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 13:48:10] "GET /socket.io/?EIO=4&transport=polling&t=Pg7nVeC&sid=mPbvc4bctId1O6GEAAAA HTTP/1.1" 200 -
+2025-11-15 13:48:11,745 - __main__ - INFO - Starting new teaching session
+2025-11-15 13:48:15,406 - __main__ - INFO - Starting teacher agent...
+2025-11-15 13:48:29,067 - teacher_agent - INFO - 
+🔍 PERCEPTION: Extracted 1 fact(s) from user input
+2025-11-15 13:48:29,068 - teacher_agent - INFO - 💾 MEMORY: Retrieved 1 fact(s)
+2025-11-15 13:48:29,069 - teacher_agent - INFO - 💾 MEMORY: Retrieved 1 fact(s)
+2025-11-15 13:48:33,181 - teacher_agent - INFO - 
+🎯 DECISION: **Decision Summary:**
+
+The user's intent is to initiate a new session with the A...
+2025-11-15 13:48:33,183 - teacher_agent - INFO -    Intent: asking_question
+2025-11-15 13:48:39,402 - teacher_agent - INFO - 
+🔍 PERCEPTION: Extracted 3 fact(s) from user input
+2025-11-15 13:48:39,403 - teacher_agent - INFO - 💾 MEMORY: Retrieved 3 fact(s)
+2025-11-15 13:48:39,404 - teacher_agent - INFO - 💾 MEMORY: Retrieved 3 fact(s)
+2025-11-15 13:48:39,949 - teacher_agent - INFO - 
+🎯 DECISION: Continue conversation naturally based on user input....
+2025-11-15 13:48:39,951 - teacher_agent - INFO -    Intent: general_conversation
+2025-11-15 13:48:40,007 - __main__ - ERROR - Error generating response: 429 You exceeded your current quota. Please migrate to Gemini 2.0 Flash Preview (Image Generation) (models/gemini-2.0-flash-preview-image-generation) for higher quota limits. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. [links {
+  description: "Learn more about Gemini API quotas"
+  url: "https://ai.google.dev/gemini-api/docs/rate-limits"
+}
+, violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_requests_per_model"
+  quota_id: "GenerateRequestsPerMinutePerProjectPerModel"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-2.0-flash-exp"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+  quota_value: 10
+}
+, retry_delay {
+  seconds: 20
+}
+]
+2025-11-15 13:48:45,175 - teacher_agent - INFO - 
+🔍 PERCEPTION: Extracted 4 fact(s) from user input
+2025-11-15 13:48:45,177 - teacher_agent - INFO - 💾 MEMORY: Retrieved 4 fact(s)
+2025-11-15 13:48:45,177 - teacher_agent - INFO - 💾 MEMORY: Retrieved 4 fact(s)
+2025-11-15 13:48:45,345 - teacher_agent - INFO - 
+🎯 DECISION: Continue conversation naturally based on user input....
+2025-11-15 13:48:45,348 - teacher_agent - INFO -    Intent: general_conversation
+2025-11-15 13:48:45,404 - __main__ - ERROR - Error generating response: 429 You exceeded your current quota. Please migrate to Gemini 2.0 Flash Preview (Image Generation) (models/gemini-2.0-flash-preview-image-generation) for higher quota limits. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. [links {
+  description: "Learn more about Gemini API quotas"
+  url: "https://ai.google.dev/gemini-api/docs/rate-limits"
+}
+, violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_requests_per_model"
+  quota_id: "GenerateRequestsPerMinutePerProjectPerModel"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-2.0-flash-exp"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+  quota_value: 10
+}
+, retry_delay {
+  seconds: 14
+}
+]
+2025-11-15 13:48:50,566 - teacher_agent - INFO - 
+🔍 PERCEPTION: Extracted 4 fact(s) from user input
+2025-11-15 13:48:50,569 - teacher_agent - INFO - 💾 MEMORY: Retrieved 4 fact(s)
+2025-11-15 13:48:50,570 - teacher_agent - INFO - 💾 MEMORY: Retrieved 4 fact(s)
+2025-11-15 13:48:50,737 - teacher_agent - INFO - 
+🎯 DECISION: Continue conversation naturally based on user input....
+2025-11-15 13:48:50,741 - teacher_agent - INFO -    Intent: general_conversation
+2025-11-15 13:48:50,791 - __main__ - ERROR - Error generating response: 429 You exceeded your current quota. Please migrate to Gemini 2.0 Flash Preview (Image Generation) (models/gemini-2.0-flash-preview-image-generation) for higher quota limits. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. [links {
+  description: "Learn more about Gemini API quotas"
+  url: "https://ai.google.dev/gemini-api/docs/rate-limits"
+}
+, violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_requests_per_model"
+  quota_id: "GenerateRequestsPerMinutePerProjectPerModel"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-2.0-flash-exp"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+  quota_value: 10
+}
+, retry_delay {
+  seconds: 9
+}
+]
+2025-11-15 13:48:55,949 - teacher_agent - INFO - 
+🔍 PERCEPTION: Extracted 4 fact(s) from user input
+2025-11-15 13:48:55,953 - teacher_agent - INFO - 💾 MEMORY: Retrieved 4 fact(s)
+2025-11-15 13:48:55,954 - teacher_agent - INFO - 💾 MEMORY: Retrieved 4 fact(s)
+2025-11-15 13:48:56,105 - teacher_agent - INFO - 
+🎯 DECISION: Continue conversation naturally based on user input....
+2025-11-15 13:48:56,107 - teacher_agent - INFO -    Intent: general_conversation
+2025-11-15 13:48:56,157 - __main__ - ERROR - Error generating response: 429 You exceeded your current quota. Please migrate to Gemini 2.0 Flash Preview (Image Generation) (models/gemini-2.0-flash-preview-image-generation) for higher quota limits. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. [links {
+  description: "Learn more about Gemini API quotas"
+  url: "https://ai.google.dev/gemini-api/docs/rate-limits"
+}
+, violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_requests_per_model"
+  quota_id: "GenerateRequestsPerMinutePerProjectPerModel"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-2.0-flash-exp"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+  quota_value: 10
+}
+, retry_delay {
+  seconds: 3
+}
+]
+2025-11-15 13:49:01,303 - teacher_agent - INFO - 
+🔍 PERCEPTION: Extracted 4 fact(s) from user input
+2025-11-15 13:49:01,306 - teacher_agent - INFO - 💾 MEMORY: Retrieved 4 fact(s)
+2025-11-15 13:49:01,307 - teacher_agent - INFO - 💾 MEMORY: Retrieved 4 fact(s)
+2025-11-15 13:49:01,455 - teacher_agent - INFO - 
+🎯 DECISION: Continue conversation naturally based on user input....
+2025-11-15 13:49:01,460 - teacher_agent - INFO -    Intent: general_conversation
+2025-11-15 13:49:01,510 - __main__ - ERROR - Error generating response: 429 You exceeded your current quota. Please migrate to Gemini 2.0 Flash Preview (Image Generation) (models/gemini-2.0-flash-preview-image-generation) for higher quota limits. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. [links {
+  description: "Learn more about Gemini API quotas"
+  url: "https://ai.google.dev/gemini-api/docs/rate-limits"
+}
+, violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_requests_per_model"
+  quota_id: "GenerateRequestsPerMinutePerProjectPerModel"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-2.0-flash-exp"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+  quota_value: 10
+}
+, retry_delay {
+  seconds: 58
+}
+]
+2025-11-15 13:49:06,660 - teacher_agent - INFO - 
+🔍 PERCEPTION: Extracted 4 fact(s) from user input
+2025-11-15 13:49:06,663 - teacher_agent - INFO - 💾 MEMORY: Retrieved 4 fact(s)
+2025-11-15 13:49:06,664 - teacher_agent - INFO - 💾 MEMORY: Retrieved 4 fact(s)
+2025-11-15 13:49:06,805 - teacher_agent - INFO - 
+🎯 DECISION: Continue conversation naturally based on user input....
+2025-11-15 13:49:06,809 - teacher_agent - INFO -    Intent: general_conversation
+2025-11-15 13:49:06,853 - __main__ - ERROR - Error generating response: 429 You exceeded your current quota. Please migrate to Gemini 2.0 Flash Preview (Image Generation) (models/gemini-2.0-flash-preview-image-generation) for higher quota limits. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. [links {
+  description: "Learn more about Gemini API quotas"
+  url: "https://ai.google.dev/gemini-api/docs/rate-limits"
+}
+, violations {
+  quota_metric: "generativelanguage.googleapis.com/generate_requests_per_model"
+  quota_id: "GenerateRequestsPerMinutePerProjectPerModel"
+  quota_dimensions {
+    key: "model"
+    value: "gemini-2.0-flash-exp"
+  }
+  quota_dimensions {
+    key: "location"
+    value: "global"
+  }
+  quota_value: 10
+}
+, retry_delay {
+  seconds: 53
+}
+]
+2025-11-15 13:49:16,640 - teacher_agent - INFO - 
+🔍 PERCEPTION: Extracted 5 fact(s) from user input
+2025-11-15 13:49:16,641 - teacher_agent - INFO - 💾 MEMORY: Retrieved 5 fact(s)
+2025-11-15 13:49:16,641 - teacher_agent - INFO - 💾 MEMORY: Retrieved 5 fact(s)
+2025-11-15 13:49:20,573 - teacher_agent - INFO - 
+🎯 DECISION: **Decision Summary:**
+
+The user's intent is to begin a session, but their specif...
+2025-11-15 13:49:20,574 - teacher_agent - INFO -    Intent: asking_question
+2025-11-15 13:49:23,294 - __main__ - INFO - Client disconnected
+2025-11-15 13:49:23,295 - werkzeug - INFO - 127.0.0.1 - - [15/Nov/2025 13:49:23] "GET /socket.io/?EIO=4&transport=websocket&sid=mPbvc4bctId1O6GEAAAA HTTP/1.1" 200 -

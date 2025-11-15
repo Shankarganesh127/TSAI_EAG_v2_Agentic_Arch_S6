@@ -1,0 +1,153 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Teacher</title>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            width: 100%;
+            max-width: 800px;
+            height: 600px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 16px 16px 0 0;
+            text-align: center;
+        }
+        .header h1 { font-size: 24px; margin-bottom: 5px; }
+        .header p { font-size: 14px; opacity: 0.9; }
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .message {
+            margin: 10px 0;
+            padding: 12px 16px;
+            border-radius: 12px;
+            max-width: 80%;
+            animation: fadeIn 0.3s;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .user { background: linear-gradient(135deg, #667eea, #764ba2); color: white; margin-left: auto; }
+        .assistant { background: white; border: 1px solid #ddd; }
+        .system { background: #e3f2fd; text-align: center; margin: 10px auto; font-size: 13px; }
+        .input-area {
+            padding: 20px;
+            background: white;
+            border-radius: 0 0 16px 16px;
+        }
+        .start-btn, .send-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .start-btn:hover, .send-btn:hover { opacity: 0.9; }
+        .input-box {
+            display: none;
+            gap: 10px;
+        }
+        .input-box.active { display: flex; }
+        .input-box input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+        .input-box input:focus { outline: none; border-color: #667eea; }
+        .send-btn { width: auto; padding: 12px 24px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1> AI Teacher Assistant</h1>
+            <p>Your personal learning companion</p>
+        </div>
+        <div class="messages" id="messages">
+            <div class="message system">Welcome! Click Start to begin your learning session.</div>
+        </div>
+        <div class="input-area">
+            <button class="start-btn" id="startBtn" onclick="start()">Start Learning Session</button>
+            <div class="input-box" id="inputBox">
+                <input id="input" placeholder="Type your message..." onkeypress="if(event.key==='Enter')send()">
+                <button class="send-btn" onclick="send()">Send</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        const socket = io();
+        let active = false;
+        const msgs = document.getElementById('messages');
+        const input = document.getElementById('input');
+        
+        socket.on('session_started', () => {
+            active = true;
+            document.getElementById('startBtn').style.display = 'none';
+            document.getElementById('inputBox').classList.add('active');
+            addMsg('system', 'Session started! I am ready to help you learn.');
+        });
+        
+        socket.on('session_ended', () => {
+            active = false;
+            addMsg('system', 'Session ended.');
+        });
+        
+        socket.on('llm_response', (data) => {
+            addMsg('assistant', data.message);
+        });
+        
+        socket.on('error', (data) => {
+            addMsg('system', 'Error: ' + data.message);
+        });
+        
+        function start() {
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('startBtn').textContent = 'Starting...';
+            socket.emit('start_session');
+        }
+        
+        function send() {
+            const msg = input.value.trim();
+            if (!msg || !active) return;
+            addMsg('user', msg);
+            socket.emit('send_message', { message: msg });
+            input.value = '';
+        }
+        
+        function addMsg(type, text) {
+            const div = document.createElement('div');
+            div.className = 'message ' + type;
+            div.textContent = text;
+            msgs.appendChild(div);
+            msgs.scrollTop = msgs.scrollHeight;
+        }
+    </script>
+</body>
+</html>
