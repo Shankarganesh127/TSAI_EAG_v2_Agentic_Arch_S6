@@ -91,7 +91,7 @@ class ActionLayer:
     # STAGE 1 HELPERS: PERCEPTION
     # ========================================
     
-    def process_user_input_with_perception(self, user_response: str) -> Dict[str, Any]:
+    async def process_user_input_with_perception(self, user_response: str) -> Dict[str, Any]:
         """
         PERCEPTIVE LAYER: Process user input using perception to extract facts
         
@@ -117,11 +117,11 @@ class ActionLayer:
             )
             
             # Run perception analysis (extracts facts and stores them)
-            perception.percept()
+            await perception.percept()
             
             # Get stored facts and perspective
             facts = perception.get_stored_facts()
-            perspective = perception.understand_user_perspective()
+            perspective = await perception.understand_user_perspective()
             
             logger.info(f"\n🔍 PERCEPTION: Extracted {len(facts)} fact(s) from user input")
             
@@ -133,7 +133,7 @@ class ActionLayer:
             logger.error(f"Perception processing error: {e}")
             return {"facts": [], "perspective": None}
     
-    def get_user_perspective_context(self) -> Optional[str]:
+    async def get_user_perspective_context(self) -> Optional[str]:
         """
         PERCEPTIVE LAYER: Get user perspective from stored facts
         
@@ -149,7 +149,7 @@ class ActionLayer:
                 user_inputs="",
                 user_memory=self.user_memory
             )
-            perspective = perception.understand_user_perspective()
+            perspective = await perception.understand_user_perspective()
             return perspective
         except Exception as e:
             logger.error(f"Error getting perspective: {e}")
@@ -209,7 +209,7 @@ class ActionLayer:
     # STAGE 3 HELPERS: DECISION
     # ========================================
     
-    def make_contextual_decision(self, user_input: str) -> Dict[str, Any]:
+    async def make_contextual_decision(self, user_input: str) -> Dict[str, Any]:
         """
         DECISION LAYER: Make decision based on perception and memory
         
@@ -220,7 +220,7 @@ class ActionLayer:
             Dict with decision, enriched_prompt, user_intent
         """
         try:
-            decision_result = make_decision_with_context(
+            decision_result = await make_decision_with_context(
                 user_input=user_input,
                 user_memory=self.user_memory,
                 current_phase=self.teaching_phase
@@ -238,7 +238,7 @@ class ActionLayer:
                 "user_intent": "unknown"
             }
     
-    def build_context_aware_prompt(self, base_query: str, last_user_input: Optional[str] = None) -> str:
+    async def build_context_aware_prompt(self, base_query: str, last_user_input: Optional[str] = None) -> str:
         """
         DECISION LAYER: Build enriched prompt with perception and memory
         
@@ -255,13 +255,13 @@ class ActionLayer:
             base_query = f"{base_query}\n{memory_context}"
         
         # Add perspective context
-        perspective = self.get_user_perspective_context()
+        perspective = await self.get_user_perspective_context()
         if perspective:
             base_query = f"{base_query}\n\n=== USER PERSPECTIVE ===\n{perspective}\n=== END PERSPECTIVE ===\n"
         
         # Add decision context
         if last_user_input:
-            decision_result = self.make_contextual_decision(last_user_input)
+            decision_result = await self.make_contextual_decision(last_user_input)
             if decision_result.get('enriched_prompt'):
                 base_query = f"{base_query}\n\n{decision_result['enriched_prompt']}"
         
@@ -511,10 +511,9 @@ class ActionLayer:
             Initial greeting and introduction query
         """
         return (
-            "Start by introducing yourself as Teacher Agent. "
-            "Have a brief, friendly conversation to get to know the user. "
-            "Ask what they'd like to be called, their interests, and what they hope to learn. "
-            "Keep it conversational and optional. After 2-3 exchanges, ask what topic they want to learn about."
+            "This is your FIRST interaction. You MUST respond with a FUNCTION_CALL. "
+            "Use: FUNCTION_CALL: get_user_input | \"Hello! I'm Teacher Agent, your friendly tutor. What should I call you?\" "
+            "Remember: NEVER respond with plain text. ALWAYS use FUNCTION_CALL format."
         )
     
     def format_result_string(self, result: Any) -> str:

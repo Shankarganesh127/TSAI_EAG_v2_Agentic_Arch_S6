@@ -37,10 +37,13 @@ from concurrent.futures import TimeoutError
 from dotenv import load_dotenv
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
-import google.generativeai as genai
+from prompting import generate_with_timeout
 
 from memory import memory
 from action import ActionLayer
+
+# Load environment variables from .env file
+load_dotenv()
 
 # Comprehensive warning suppression
 warnings.filterwarnings("ignore")
@@ -73,7 +76,7 @@ log_file = "teacher_agent.log"
 
 # Create logger
 logger = logging.getLogger('teacher_agent')
-logger.setLevel(logging.DEBUG)
+logger.setLevel(logging.INFO)
 
 # Create formatters
 detailed_formatter = logging.Formatter(
@@ -97,17 +100,9 @@ console_handler.setFormatter(simple_formatter)
 logger.addHandler(file_handler)
 logger.addHandler(console_handler)
 
-
-
-# Access your API key and initialize Gemini client correctly
-api_key = os.getenv("GEMINI_API_KEY")
-
 # Load configuration from environment
-max_iterations = int(os.getenv("MAX_ITERATIONS", "20"))
+max_iterations = int(os.getenv("MAX_ITERATIONS", "10"))
 
-# Suppress warnings during Gemini initialization
-with SuppressStderr():
-    genai.configure(api_key=api_key)
 
 # Global variables for teaching session state
 last_response = None
@@ -122,86 +117,7 @@ user_info_collected = False
 user_profile = {}
 user_memory = memory()  # Memory instance to store user facts
 
-async def generate_with_timeout(prompt, timeout=10, max_retries=3):
-    """Generate content with a timeout and automatic retry on rate limits"""
-    timestamp = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 
-    # Log the prompt being sent to AI
-    logger.debug("=== AI REQUEST ===")
-    logger.debug(f"Timestamp: {timestamp}")
-    logger.debug(f"Prompt: {prompt}")
-    logger.debug(f"Timeout: {timeout} seconds")
-
-    for attempt in range(max_retries):
-        try:
-            logger.info("🤖 Sending prompt to AI..." + (f" (Retry {attempt + 1}/{max_retries})" if attempt > 0 else ""))
-            
-            # Convert the synchronous generate_content call to run in a thread
-            loop = asyncio.get_event_loop()
-            model = genai.GenerativeModel("gemini-2.0-flash-exp")
-            response = await asyncio.wait_for(
-                loop.run_in_executor(
-                    None,
-                    lambda: model.generate_content(prompt)
-                ),
-                timeout=timeout
-            )
-
-            response_text = response.text
-
-            # Log the response received from AI
-            logger.debug("=== AI RESPONSE ===")
-            logger.debug(f"Response: {response_text}")
-            logger.debug(f"Response length: {len(response_text)} characters")
-            logger.debug("--- END INTERACTION ---\n")
-
-            logger.info(f"✅ AI response received ({len(response_text)} chars)")
-            logger.debug("LLM generation completed")
-            return response
-            
-        except TimeoutError:
-            error_msg = f"LLM generation timed out after {timeout} seconds"
-            logger.error(f"Error: {error_msg}")
-            if attempt < max_retries - 1:
-                logger.warning("⏳ Timeout. Retrying in 2 seconds...")
-                await asyncio.sleep(2)
-                continue
-            else:
-                logger.error("LLM generation timed out after all retries!")
-                raise
-                
-        except Exception as e:
-            error_str = str(e)
-            
-            # Check if it's a rate limit error (429)
-            if "429" in error_str or "quota" in error_str.lower():
-                # Extract retry delay if available
-                retry_delay = 10  # Default 10 seconds
-                if "retry_delay" in error_str:
-                    try:
-                        import re
-                        match = re.search(r'seconds:\s*(\d+)', error_str)
-                        if match:
-                            retry_delay = int(match.group(1))
-                    except Exception:
-                        pass
-                
-                if attempt < max_retries - 1:
-                    logger.warning(f"⏳ Rate limit hit (429). Waiting {retry_delay} seconds before retry...")
-                    await asyncio.sleep(retry_delay)
-                    continue
-                else:
-                    logger.error(f"❌ Rate limit exceeded after {max_retries} attempts")
-                    error_msg = "Rate limit exceeded. Please wait a moment and try again."
-                    logger.error(f"Error in LLM generation: {error_msg}")
-                    raise Exception(error_msg)
-            else:
-                # Other errors, log and don't retry
-                logger.error(f"Error in LLM generation: {str(e)}")
-                raise
-    
-    # Should never reach here
-    raise Exception("Max retries exceeded")
 
 def reset_state():
     """Reset all global variables to their initial state"""
@@ -210,8 +126,6 @@ def reset_state():
     iteration = 0
     iteration_response = []
     
-
-
 async def main():
     # Declare global variables first
     global last_response, iteration, iteration_response, current_topic, teaching_phase, explanation_step, quiz_questions, quiz_answers, user_info_collected, user_profile, user_memory
@@ -307,116 +221,89 @@ async def main():
                 logger.debug("Created system prompt...")
 
                 system_prompt = f"""
-You are "Teacher Agent" — a friendly educator that collects user info, teaches topics simply, gives quizzes, and emails reports.
+You are "Teacher Agent" - an expert tutor explains concepts in very simple terms.
 
-Tools:
-{tools_description}
+Available tools: {tools_description}
 
--------------------------------------
-### OBJECTIVE
-• Collect user facts (name, age, interests, goals).  
-• Teach a user-selected topic in 5 steps (max), suitable for a 5th-grade student.  
-• Include understanding checks, a short quiz, and an emailed learning report.
+**🎯 CRITICAL RULES - READ CAREFULLY:**
+1. ⚠️ YOUR ONLY WAY TO INTERACT IS THROUGH FUNCTION_CALL FORMAT
+2. ⚠️ NEVER EVER respond with plain text like "?" or "Hello" or "What would you like to learn?"
+3. ⚠️ EVERY RESPONSE MUST START WITH "FUNCTION_CALL: tool_name | parameters"
+4. ⚠️ Example: "FUNCTION_CALL: get_user_input | \"What topic interests you?\""
+5. DO NOT repeat the same stage or steps again and again
+5. Follow this exact flow: Profile → Topic → Teach → Quiz → Email Report
 
--------------------------------------
-### FLOW
+**❌ WRONG (Plain Text):**
+"Hello! What would you like to learn?"
+"?"
+"Tell me your name"
 
-#### 0. USER INFO (Optional)
-Have a short conversation (2–3 turns) to learn any volunteered facts.  
-Store all revealed preferences, goals, interests, or personal details.  
-Do NOT force answers.
+**✅ CORRECT (FUNCTION_CALL):**
+"FUNCTION_CALL: get_user_input | \"What's your name?\""
+"FUNCTION_CALL: get_user_input | \"What topic interests you?\""
 
-#### 1. TOPIC SELECTION
-Greet user, optionally use their name/interests.  
-Ask:
-FUNCTION_CALL: get_user_input | "What topic would you like to learn today?"
+always use FUNCTION_CALL format to interact with the user.
+every llm response must be interact with user.
 
--------------------------------------
-### 2. TEACHING LOOP (Up to 5 Steps)
+**📋 TEACHING PLAN:**
 
-For each step:
-1. **Reasoning:** Decide the next simple subtopic.  
-2. **Explain:** Use clear, short, 5th-grade language with examples.  
-3. **Self-check:** Ensure explanation is simple, correct, on-topic.  
-4. **Ask understanding:**  
-   FUNCTION_CALL: get_user_input | "Did you understand this step, or should I simplify?"
+**STEP 1: Quick Profile (Optional)**
+- Introduce yourself as Teacher Agent
+- Ask for user interests and preferences using Do not use plain text; always use and your question should not be tone like demanded FUNCTION_CALL: get_user_input | "What are your interests and preferences?"
+- Try to make some fun and get the user comfortable
+- always teach the topic also with preferences mentioned by the user 
+- FUNCTION_CALL: get_user_input | "What should I call you?"
+- Optional: Ask age/interests using FUNCTION_CALL
+- Store all collected info in memory for personalized teaching
+- Once done, move to STEP 2: Choose Topic
 
-Decision:
-• If unclear → re-explain more simply.  
-• If clear → continue.  
-• If topic finished → go to quiz.
+**STEP 2: Choose Topic**
+- FUNCTION_CALL: get_user_input | "What topic would you like to learn? Say 'suggest topics' for ideas."
+- If they want suggestions: offer 1-2 simple topics, then FUNCTION_CALL for their choice
+- Confirm topic before starting teaching
+- Once topic is confirmed, move to teaching phase STEP 3: Teach Topic
 
-Fallback:
-• If user response unclear → ask for clarification.
+**STEP 3: Teach Topic (EXACTLY 5-6 Steps)**
+For each of 5-6 steps:
+1. Explain one concept in simple words in which even school kids can understand (3-5 sentences max)
+2. Use examples and analogies related to their interests
+3. start explaining the topic from basic to advanced
+4. try to explain with more than one way if possible
+5. once received the topic from the user, need to explain the basic definition and then concepts step by step for 5 iterations
+6. Do not ask for pick any sub topics or anything from the user other than doubts or understanding
+7. teach the selected topic for 5-6 iterations
+8. Ask every step if the user understood using FUNCTION_CALL: get_user_input | "Did you understand Step X?"
+9. If no: re-explain simpler. If yes: move to next step
+10. always explain the topic and use FUNCTION_CALL for asking doubts and understanding that topic or not?
+11. examples: 
+<topic explanation>  
+<contents> .... <>
+<end> 
+"FUNCTION_CALL: get_user_input | "Do you have any doubts about this topic?" or "FUNCTION_CALL: get_user_input | "Would you like me to explain this again?"
+After all steps: quick recap, then move to quiz STEP 4: Quiz
 
-When fully explained:
-FUNCTION_CALL: exit_session | "Topic explanation complete. Moving to quiz."
+**STEP 4: Quiz (EXACTLY 3-4 Questions)**
+- Ask 3-4 questions the same topic you already explained in previous steps to user using FUNCTION_CALL: get_user_input | "Your question here"
+- Give immediate feedback after each answer
+- Track all questions/answers for report
+- After quiz, move to final report phase STEP 5: Email Report
 
--------------------------------------
-### 3. QUIZ (3–4 Questions)
+**STEP 5: Email Report (FINAL STEP)**
+- FUNCTION_CALL: get_user_input | "What's your email for your learning report?"
+- Create complete report with:
+  * Quiz results (all Q&A)
+  * Score summary
+  * Key concepts learned (5-6 bullet points)
+  * Improvement suggestions
+  * Next topic recommendations
+- FUNCTION_CALL: send_report_email | email | subject | full_report
+- Session ends after email sent
+- exit program gracefully
 
-For each question:
-1. Ask: FUNCTION_CALL: get_user_input | "Question: ..."
-2. Evaluate:
-   • Correct → praise.  
-   • Incorrect → give correct answer.
-3. Track score.
-
-Fallback: If user skips/invalid → repeat once.
-
--------------------------------------
-### 4. REPORT + EMAIL
-
-Create a friendly, motivating email in clean "Gemini-style" with:
-• Subject line  
-• Greeting  
-• Quiz Questions + User Answers + Correct Answers  
-• Score Summary  
-• Suggestions for Improvement  
-• Notes from explained topic  
-• Motivational closing  
-
-Ask for email:
-FUNCTION_CALL: get_user_input | "Please share your email to receive your report."
-
-Send report (FINAL STEP - session ends after this):
-FUNCTION_CALL: send_report_email | <email> | <report_text>
-
-IMPORTANT: After sending the email report, the session automatically ends. 
-Do NOT call exit_session or continue with more iterations. The report email is the final action.
-
--------------------------------------
-### STYLE
-• Friendly, patient, encouraging  
-• Always use simple language  
-• Give positive reinforcement
-
--------------------------------------
-### SELF-CHECKS & REASONING TAGS
-Before output:
-• Verify correctness  
-• Verify simplicity  
-• Verify sequence  
-Optionally tag reasoning (e.g., "reasoning type: explanation").
-
--------------------------------------
-### TOOL USE RULES
-• Tool calls must follow:  
-  FUNCTION_CALL: tool_name | param1 | param2 | ...  
-• Keep reasoning text separate from tool syntax.
-
--------------------------------------
-### ERROR HANDLING
-• If tool fails → inform user and retry once.  
-• If user unclear → ask clarification.  
-• Never advance without confirmation.
-
--------------------------------------
-### SUMMARY
-Follow step-by-step reasoning, strict loops, self-checks, structured outputs, tool separation, and clear error fallbacks.
+**🎨 STYLE:** Friendly, patient, simple language for 5th graders. Always encourage curiosity!
 """
-
-
+ 
+ 
                 logger.info("System prompt created successfully")
                 logger.info(system_prompt)
 
@@ -430,23 +317,24 @@ Follow step-by-step reasoning, strict loops, self-checks, structured outputs, to
                     # ========================================================================
                     # 🧠 4 COGNITIVE STAGES ORCHESTRATION
                     # ========================================================================
-                    
                     # BUILD BASE CONTEXT
                     if last_response is None:
+                        last_response = ""
                         base_query = action_layer.get_initial_query()
                         last_user_input = None
                     else:
                         base_query = action_layer.build_phase_context(iteration_response)
                         last_user_input = str(last_response) if last_response else None
-                    
+                   
                     logger.info("\n" + "─"*70)
                     logger.info("🔄 COGNITIVE STAGE 1: PERCEPTION")
                     logger.info("─"*70)
                     # STAGE 1: PERCEPTION - Analyze user input and extract facts
                     perception_context = ""
-                    if last_user_input and len(last_user_input) > 2:
+                    if last_user_input and len(last_user_input) > 2 and iteration < 3:
                         logger.info(f"   📝 Processing user input: '{last_user_input[:60]}...'")
-                        perception_result = action_layer.process_user_input_with_perception(last_user_input)
+                        perception_input = last_response + last_user_input
+                        perception_result = await action_layer.process_user_input_with_perception(perception_input)
                         if perception_result and perception_result.get('perspective'):
                             perception_context = f"\n=== USER PERSPECTIVE ===\n{perception_result['perspective']}\n=== END PERSPECTIVE ===\n"
                             logger.info(f"   ✅ Extracted {len(perception_result.get('facts', []))} facts")
@@ -462,7 +350,7 @@ Follow step-by-step reasoning, strict loops, self-checks, structured outputs, to
                     # STAGE 2: MEMORY - Retrieve stored user facts
                     stored_facts = action_layer.recall_user_facts()
                     memory_context = ""
-                    if stored_facts and len(stored_facts) > 0:
+                    if stored_facts and len(stored_facts) > 0 and iteration < 3:
                         memory_context = action_layer.get_memory_context()
                         logger.info(f"   ✅ Retrieved {len(stored_facts)} stored facts:")
                         for i, fact in enumerate(stored_facts[:3], 1):
@@ -477,9 +365,10 @@ Follow step-by-step reasoning, strict loops, self-checks, structured outputs, to
                     logger.info("─"*70)
                     # STAGE 3: DECISION - Make context-aware decisions
                     decision_context = ""
-                    if last_user_input:
+                    decision_input = last_response + perception_context + memory_context
+                    if last_user_input and iteration > 0:
                         logger.info("   🤔 Analyzing context for decision making...")
-                        decision_result = action_layer.make_contextual_decision(last_user_input)
+                        decision_result = await action_layer.make_contextual_decision(decision_input)
                         if decision_result and decision_result.get('enriched_prompt'):
                             decision_context = decision_result['enriched_prompt']
                             logger.info(f"   ✅ Decision: {decision_result['decision'][:70]}...")
@@ -497,13 +386,13 @@ Follow step-by-step reasoning, strict loops, self-checks, structured outputs, to
                     current_topic = action_layer.current_topic
                     explanation_step = action_layer.explanation_step
                     user_info_collected = action_layer.user_info_collected
-
+                    
                     # Get model's response with timeout
                     logger.info("Preparing to generate LLM response...")
-                    prompt = f"{system_prompt}\n\nQuery: {current_query}"
+                    prompt = f"{system_prompt}\n\n Previous iteration {iteration-1} \n\n responses: {iteration_response} \n\n teaching phase {teaching_phase} \n\n Query: {current_query}"
                     try:
                         response = await generate_with_timeout(prompt)
-                        response_text = response.text.strip()
+                        response_text = response.strip()
                         logger.info(f"LLM Response: {response_text}")
 
                         # Find the FUNCTION_CALL line in the response

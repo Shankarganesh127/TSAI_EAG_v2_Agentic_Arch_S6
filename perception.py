@@ -4,11 +4,10 @@ from memory import memory
 import google.generativeai as genai
 import os
 from dotenv import load_dotenv
+from prompting import generate_with_timeout
 
 # Load environment variables
 load_dotenv()
-api_key = os.getenv("GEMINI_API_KEY")
-genai.configure(api_key=api_key)
 
 
 class PerceptionSchema(BaseModel):
@@ -26,7 +25,7 @@ class PerceptionSchema(BaseModel):
         if self.user_memory is None:
             self.user_memory = memory()
     
-    def extract_facts_from_input(self) -> List[str]:
+    async def extract_facts_from_input(self) -> List[str]:
         """
         Step 1 & 2: Get user inputs and use LLM to extract important facts to store in memory.
         
@@ -46,14 +45,14 @@ class PerceptionSchema(BaseModel):
         - Goals and motivations
         - Important statements or decisions
         - Any other relevant facts
+        - Get the learning topic selected by the user and include it as a fact
         
         Return only the facts, one per line, without numbering or bullets.
         """
         
         try:
-            model = genai.GenerativeModel("gemini-2.0-flash-exp")
-            response = model.generate_content(prompt)
-            facts_text = response.text.strip()
+            decision_summary = await generate_with_timeout(prompt)
+            facts_text = decision_summary.strip()
             
             # Split into individual facts
             facts = [fact.strip() for fact in facts_text.split('\n') if fact.strip()]
@@ -68,7 +67,7 @@ class PerceptionSchema(BaseModel):
             print(f"Error extracting facts: {e}")
             return []
     
-    def understand_user_perspective(self) -> str:
+    async def understand_user_perspective(self) -> str:
         """
         Step 3: Query LLM to understand user's perspective based on facts and inputs.
         
@@ -101,16 +100,13 @@ class PerceptionSchema(BaseModel):
         """
         
         try:
-            model = genai.GenerativeModel("gemini-2.0-flash-exp")
-            response = model.generate_content(prompt)
-            perspective = response.text.strip()
-            
+            perspective = await generate_with_timeout(prompt)
             return perspective
         except Exception as e:
             print(f"Error understanding perspective: {e}")
             return "Unable to analyze perspective at this time."
     
-    def percept(self) -> Dict[str, Any]:
+    async def percept(self) -> Dict[str, Any]:
         """
         Complete perception process: Extract facts, store in memory, and understand perspective.
         
@@ -118,10 +114,10 @@ class PerceptionSchema(BaseModel):
             Dict containing extracted facts and user perspective
         """
         # Step 1 & 2: Extract facts and store in memory
-        extracted_facts = self.extract_facts_from_input()
+        extracted_facts = await self.extract_facts_from_input()
         
         # Step 3: Understand user perspective
-        user_perspective = self.understand_user_perspective()
+        user_perspective = await self.understand_user_perspective()
         
         return {
             "user_input": self.user_inputs,

@@ -5,13 +5,12 @@ import google.generativeai as genai
 import os
 from dotenv import load_dotenv
 
+from prompting import generate_with_timeout
+
 # Load environment variables
 load_dotenv()
-api_key = os.getenv("GEMINI_API_KEY")
-genai.configure(api_key=api_key)
 
-
-def make_decision_with_context(
+async def make_decision_with_context(
     user_input: str,
     user_memory: memory,
     current_phase: str = "conversation"
@@ -29,7 +28,7 @@ def make_decision_with_context(
     """
     # Step 1: Get perception analysis
     perception = PerceptionSchema(user_inputs=user_input, user_memory=user_memory)
-    perception_result = perception.percept()
+    perception_result = await perception.percept()
     
     # Step 2: Get all stored facts from memory
     stored_facts = user_memory.recall()
@@ -74,9 +73,7 @@ def make_decision_with_context(
     """
     
     try:
-        model = genai.GenerativeModel("gemini-2.0-flash-exp")
-        response = model.generate_content(decision_prompt)
-        decision_summary = response.text.strip()
+        decision_summary = await generate_with_timeout(decision_prompt)
     except Exception as e:
         print(f"Error in decision making: {e}")
         decision_summary = "Continue conversation naturally based on user input."
