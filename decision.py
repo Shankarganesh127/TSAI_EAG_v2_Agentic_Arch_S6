@@ -1,14 +1,7 @@
 from typing import List, Dict, Any
 from perception import PerceptionSchema
 from memory import memory
-import google.generativeai as genai
-import os
-from dotenv import load_dotenv
-
 from prompting import generate_with_timeout
-
-# Load environment variables
-load_dotenv()
 
 async def make_decision_with_context(
     user_input: str,
@@ -209,3 +202,74 @@ def get_next_action_recommendation(
         return "Test understanding with questions"
     
     return "Continue natural conversation"
+
+
+def parse_function_call(response_text: str) -> Dict[str, Any]:
+    """
+    Parse FUNCTION_CALL from LLM response and extract function details.
+    
+    Handles both formats:
+    - FUNCTION_CALL: tool_name | param1 | param2
+    - JSON: {"name":"tool_name","arguments":{"param":"value"}}
+    
+    Args:
+        response_text: Raw LLM response text
+        
+    Returns:
+        Dict with:
+        - is_function_call: bool
+        - func_name: str (function name)
+        - raw_params: list (raw parameter strings)
+        - function_info: str (raw function info after "FUNCTION_CALL:")
+        - original_text: str (original response)
+    """
+    import json
+    
+    result = {
+        "is_function_call": False,
+        "func_name": None,
+        "raw_params": [],
+        "function_info": None,
+        "original_text": response_text
+    }
+    
+    response_text = response_text.strip()
+    
+    # Handle JSON format (convert to FUNCTION_CALL)
+    if response_text.startswith('{'):
+        try:
+            json_data = json.loads(response_text)
+            if 'name' in json_data and 'arguments' in json_data:
+                func_name = json_data['name']
+                args = json_data['arguments']
+                
+                # Convert to FUNCTION_CALL format
+                if isinstance(args, dict):
+                    arg_values = [f'"{v}"' for v in args.values()]
+                    response_text = f"FUNCTION_CALL: {func_name} | " + " | ".join(arg_values)
+                    print(f"🔄 [Decision] Converted JSON to: {response_text}")
+        except json.JSONDecodeError:
+            pass
+    
+    # Find FUNCTION_CALL line
+    for line in response_text.split('\n'):
+        line = line.strip()
+        if line.startswith("FUNCTION_CALL:"):
+            response_text = line
+            break
+    
+    # Parse FUNCTION_CALL format
+    if response_text.startswith("FUNCTION_CALL:"):
+        result["is_function_call"] = True
+        _, function_info = response_text.split(":", 1)
+        result["function_info"] = function_info
+        
+        # Extract function name
+        func_name = function_info.strip().split("|")[0].strip()
+        result["func_name"] = func_name
+        
+        # Extract raw parameters
+        parts = [p.strip() for p in function_info.split("|")]
+        result["raw_params"] = parts[1:] if len(parts) > 1 else []
+    
+    return result

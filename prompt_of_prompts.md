@@ -48,8 +48,9 @@ Respond with a structured review in this format:
   "tool_separation": true,
   "conversation_loop": true,
   "instructional_framing": true,
-  "internal_self_checks": false,
-  "reasoning_type_awareness": false,
-  "fallbacks": false,
-  "overall_clarity": "Excellent structure, but could improve with self-checks and error fallbacks."
+  "internal_self_checks": true,
+  "reasoning_type_awareness": true,
+  "fallbacks": true,
+  "overall_clarity": "Very strong prompt design with clear structure, reasoning steps, self-checks, fallbacks, and strict output formatting. Excellent for enforcing robust step-by-step reasoning."
 }
+

@@ -582,3 +582,143 @@ def execute_action(action_layer: ActionLayer, func_name: str, arguments: Dict[st
         return asyncio.create_task(action_method(arguments))
     else:
         return action_method(arguments)
+
+
+async def execute_tool_with_parsed_decision(session, tools: List, decision_result: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Execute MCP tool based on parsed decision from decision.py
+    
+    Args:
+        session: MCP ClientSession
+        tools: List of available MCP tools
+        decision_result: Parsed decision from parse_function_call()
+        
+    Returns:
+        Dict with:
+        - success: bool
+        - result: tool execution result
+        - iteration_result: formatted result for iteration history
+        - error: error message if failed
+    """
+    if not decision_result.get("is_function_call"):
+        return {
+            "success": False,
+            "error": "Not a function call",
+            "result": None,
+            "iteration_result": None
+        }
+    
+    func_name = decision_result["func_name"]
+    function_info = decision_result["function_info"]
+    
+    print(f"\n[Action] Executing: {func_name}")
+    
+    try:
+        # Find matching tool
+        tool = next((t for t in tools if t.name == func_name), None)
+        if not tool:
+            available_tools = [t.name for t in tools]
+            return {
+                "success": False,
+                "error": f"Unknown tool: {func_name}. Available: {available_tools}",
+                "result": None,
+                "iteration_result": None
+            }
+        
+        print(f"[Action] Found tool: {tool.name}")
+        
+        # Parse arguments based on tool type
+        if func_name == "send_report_email":
+            arguments = _parse_send_report_email_args(function_info)
+        else:
+            arguments = _parse_standard_args(function_info, tool.inputSchema)
+        
+        print(f"[Action] Arguments: {arguments}")
+        
+        # Execute tool
+        result = await session.call_tool(func_name, arguments=arguments)
+        
+        # Format result
+        if hasattr(result, 'content'):
+            if isinstance(result.content, list):
+                iteration_result = [
+                    item.text if hasattr(item, 'text') else str(item)
+                    for item in result.content
+                ]
+            else:
+                iteration_result = str(result.content)
+        else:
+            iteration_result = str(result)
+        
+        return {
+            "success": True,
+            "result": result,
+            "iteration_result": iteration_result,
+            "arguments": arguments,
+            "error": None
+        }
+        
+    except Exception as e:
+        print(f"[Action] Error: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        return {
+            "success": False,
+            "error": str(e),
+            "result": None,
+            "iteration_result": None
+        }
+
+
+def _parse_send_report_email_args(function_info: str) -> Dict[str, str]:
+    """Parse send_report_email arguments (special handling for multi-line)"""
+    parts = function_info.split("|", 3)
+    if len(parts) < 4:
+        raise ValueError("Not enough parameters for send_report_email")
+    
+    _, to_email, report_type, report_content_and_rest = parts
+    
+    remaining_parts = [p.strip() for p in report_content_and_rest.strip().split("|")]
+    
+    return {
+        'to': to_email.strip(),
+        'report_type': report_type.strip(),
+        'report_content': remaining_parts[0] if remaining_parts else "",
+        'subject': remaining_parts[1] if len(remaining_parts) > 1 else "",
+        'cc': remaining_parts[2] if len(remaining_parts) > 2 else "",
+        'bcc': remaining_parts[3] if len(remaining_parts) > 3 else ""
+    }
+
+
+def _parse_standard_args(function_info: str, input_schema: Dict) -> Dict[str, Any]:
+    """Parse standard function arguments based on schema"""
+    parts = [p.strip() for p in function_info.split("|")]
+    params = parts[1:] if len(parts) > 1 else []
+    
+    arguments = {}
+    schema_properties = input_schema.get('properties', {})
+    
+    for param_name, param_info in schema_properties.items():
+        if not params:
+            raise ValueError(f"Not enough parameters provided")
+        
+        value = params.pop(0)
+        param_type = param_info.get('type', 'string')
+        
+        # Convert to appropriate type
+        if param_type == 'integer':
+            arguments[param_name] = int(value)
+        elif param_type == 'number':
+            arguments[param_name] = float(value)
+        elif param_type == 'array':
+            if isinstance(value, str):
+                value = value.strip('[]').split(',')
+            arguments[param_name] = [int(x.strip()) for x in value]
+        else:
+            # Strip quotes from string values
+            if isinstance(value, str) and value.startswith('"') and value.endswith('"'):
+                value = value[1:-1]
+            arguments[param_name] = str(value)
+    
+    return arguments
+    

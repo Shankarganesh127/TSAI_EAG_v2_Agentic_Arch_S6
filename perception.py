@@ -1,13 +1,7 @@
 from pydantic import BaseModel
-from typing import List, Optional, Dict, Any
+from typing import List, Optional, Any, Dict
 from memory import memory
-import google.generativeai as genai
-import os
-from dotenv import load_dotenv
 from prompting import generate_with_timeout
-
-# Load environment variables
-load_dotenv()
 
 
 class PerceptionSchema(BaseModel):
@@ -15,13 +9,17 @@ class PerceptionSchema(BaseModel):
     Data model for user perception with LLM integration and memory storage.
     """
     user_inputs: str
+    llm_prompt: Optional[str] = None  # The question/prompt asked by LLM
+    llm_response: Optional[str] = None  # The full LLM response before user input
     user_memory: Optional[Any] = None
     
     class Config:
         arbitrary_types_allowed = True
     
-    def __init__(self, user_inputs: str, user_memory: Optional[memory] = None):
-        super().__init__(user_inputs=user_inputs, user_memory=user_memory)
+    def __init__(self, user_inputs: str, llm_prompt: Optional[str] = None, 
+                 llm_response: Optional[str] = None, user_memory: Optional[memory] = None):
+        super().__init__(user_inputs=user_inputs, llm_prompt=llm_prompt, 
+                        llm_response=llm_response, user_memory=user_memory)
         if self.user_memory is None:
             self.user_memory = memory()
     
@@ -32,27 +30,37 @@ class PerceptionSchema(BaseModel):
         Returns:
             List of extracted facts
         """
-        # Prompt LLM to extract facts
-        prompt = f"""
-        Extract all important facts, preferences, and key information from the following user input.
-        Return each fact as a separate point.
+        # Build context with LLM prompt and response
+        context = ""
+        if self.llm_prompt:
+            context += f"\n\nQuestion Asked: {self.llm_prompt}"
+        if self.llm_response:
+            context += f"\n\nTeacher's Response: {self.llm_response}"
         
-        User Input: {self.user_inputs}
+        # Prompt LLM to extract facts with full context
+        prompt = f"""
+        Extract all important facts, preferences, and key information from the following conversation context.
+        Return each fact as a separate point.
+        {context}
+        
+        User's Answer: {self.user_inputs}
         
         Extract:
         - Personal information (name, age, preferences)
         - Interests and hobbies
         - Goals and motivations
+        - Learning topic selected by the user
+        - Understanding level or difficulties mentioned
+        - Questions or clarifications requested
         - Important statements or decisions
-        - Any other relevant facts
-        - Get the learning topic selected by the user and include it as a fact
+        - Any other relevant facts related to the learning context
         
         Return only the facts, one per line, without numbering or bullets.
         """
         
         try:
-            decision_summary = await generate_with_timeout(prompt)
-            facts_text = decision_summary.strip()
+            perception_details = await generate_with_timeout(prompt)
+            facts_text = perception_details.strip()
             
             # Split into individual facts
             facts = [fact.strip() for fact in facts_text.split('\n') if fact.strip()]

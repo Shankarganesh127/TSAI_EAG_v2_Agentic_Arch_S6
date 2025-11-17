@@ -1,191 +1,98 @@
-"""
-===============================================================================
-                        🧠 TEACHER AGENT - MAIN ORCHESTRATOR
-===============================================================================
-
-This is the MAIN agent file that orchestrates the 4 COGNITIVE STAGES:
-
-    1️⃣  PERCEPTION  → Extract facts & understand user perspective
-    2️⃣  MEMORY      → Store & recall user information  
-    3️⃣  DECISION    → Context-aware decision making
-    4️⃣  ACTION      → Execute teaching interactions
-
-The teacher agent:
-- Maintains the system prompt and main teaching flow
-- Orchestrates all 4 cognitive stages in each iteration
-- Uses ActionLayer (from action.py) as a helper for executing actions
-- Manages teaching phases: user_info → introduction → explanation → quiz → report
-
-Architecture:
-- teacher_agent.py = Main orchestrator (YOU ARE HERE)
-- action.py = Helper methods for actions
-- perception.py = LLM-based fact extraction
-- memory.py = Fact storage and retrieval
-- decision.py = Context-aware decision making
-
-===============================================================================
-"""
-
 import os
-import warnings
-import io
 import asyncio
-import sys
-import logging
-import datetime
-from concurrent.futures import TimeoutError
 from dotenv import load_dotenv
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from prompting import generate_with_timeout
-
+from perception import PerceptionSchema
 from memory import memory
-from action import ActionLayer
 
 # Load environment variables from .env file
 load_dotenv()
-
-# Comprehensive warning suppression
-warnings.filterwarnings("ignore")
-os.environ['TF_CPP_MIN_LOG_LEVEL'] = '3'  # Suppress TensorFlow warnings
-os.environ['GRPC_VERBOSITY'] = 'ERROR'    # Suppress gRPC warnings
-os.environ['GRPC_TRACE'] = ''             # Disable gRPC tracing
-os.environ['GOOGLE_APPLICATION_CREDENTIALS'] = ''  # Suppress auth warnings
-
-# Suppress specific logging
-logging.getLogger('google').setLevel(logging.ERROR)
-logging.getLogger('grpc').setLevel(logging.ERROR)
-logging.getLogger('absl').setLevel(logging.ERROR)
-
-# Redirect stderr temporarily during import to suppress C++ warnings
-class SuppressStderr:
-    def __enter__(self):
-        self.original_stderr = sys.stderr
-        sys.stderr = open(os.devnull, 'w')
-        return self
-
-    def __exit__(self, exc_type, exc_val, exc_tb):
-        sys.stderr.close()
-        sys.stderr = self.original_stderr
-
-# Load environment variables from .env file
-load_dotenv()
-
-# Setup comprehensive logging
-log_file = "teacher_agent.log"
-
-# Create logger
-logger = logging.getLogger('teacher_agent')
-logger.setLevel(logging.INFO)
-
-# Create formatters
-detailed_formatter = logging.Formatter(
-    '%(asctime)s - %(name)s - %(levelname)s - %(message)s',
-    datefmt='%Y-%m-%d %H:%M:%S'
-)
-simple_formatter = logging.Formatter('%(message)s')
-
-# File handler - detailed logs
-file_handler = logging.FileHandler(log_file, mode='w', encoding='utf-8')
-file_handler.setLevel(logging.DEBUG)
-file_handler.setFormatter(detailed_formatter)
-
-# Console handler - simple user-friendly output
-# Console handler with UTF-8 encoding to handle emojis on Windows
-console_handler = logging.StreamHandler(io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace'))
-console_handler.setLevel(logging.INFO)
-console_handler.setFormatter(simple_formatter)
-
-# Add handlers
-logger.addHandler(file_handler)
-logger.addHandler(console_handler)
 
 # Load configuration from environment
-max_iterations = int(os.getenv("MAX_ITERATIONS", "10"))
-
+max_iterations = int(os.getenv("MAX_ITERATIONS", "20"))
 
 # Global variables for teaching session state
 last_response = None
 iteration = 0
 iteration_response = []
 current_topic = None
-teaching_phase = "user_info_collection"  # user_info_collection, introduction, explanation, quiz, report
+teaching_phase = "introduction"  # introduction, explanation, quiz, report
 explanation_step = 0
+quiz_question_count = 0  # Track number of quiz questions asked
 quiz_questions = []
 quiz_answers = []
-user_info_collected = False
-user_profile = {}
-user_memory = memory()  # Memory instance to store user facts
-
-
+user_email = None  # Store user's email address for report
+user_memory = memory()  # Initialize global memory instance
+perception_context = ""  # Store perception context for next iteration
+last_llm_prompt = ""  # Store the last prompt asked by LLM
+last_llm_response = ""  # Store the last LLM response
 
 def reset_state():
     """Reset all global variables to their initial state"""
-    global last_response, iteration, iteration_response
+    global last_response, iteration, iteration_response, perception_context, user_memory, last_llm_prompt, last_llm_response, quiz_question_count, user_email
     last_response = None
     iteration = 0
     iteration_response = []
-    
+    perception_context = ""
+    user_memory = memory()  # Reset memory
+    last_llm_prompt = ""
+    last_llm_response = ""
+    quiz_question_count = 0
+    user_email = None
+
 async def main():
     # Declare global variables first
-    global last_response, iteration, iteration_response, current_topic, teaching_phase, explanation_step, quiz_questions, quiz_answers, user_info_collected, user_profile, user_memory
+    global last_response, iteration, iteration_response, current_topic, teaching_phase, explanation_step, quiz_questions, quiz_answers
+    global perception_context, user_memory, last_llm_prompt, last_llm_response, quiz_question_count, user_email
 
-    logger.info("Starting Teacher Agent with Gemini AI...")
-    logger.info(f"Logs will be saved to: {log_file}")
+    print("Starting Teacher Agent with Local Ollama AI...")
+    print("🧠 Perception & Memory enabled")
     try:
         # Reset all global variables at the start
         last_response = None
         iteration = 0
         iteration_response = []
         current_topic = None
-        teaching_phase = "user_info_collection"
+        teaching_phase = "introduction"
         explanation_step = 0
+        quiz_question_count = 0
         quiz_questions = []
         quiz_answers = []
-        user_info_collected = False
-        user_profile = {}
-        user_memory = memory()  # Initialize memory instance
+        user_email = None
+        perception_context = ""
+        user_memory = memory()  # Initialize fresh memory for this session
+        last_llm_prompt = ""
+        last_llm_response = ""
         # Create a single MCP server connection
-        logger.info("Establishing connection to Teacher MCP server...")
+        print("Establishing connection to Teacher MCP server...")
         server_params = StdioServerParameters(
             command="uv",
             args=["run", "--with", "mcp", "mcp", "run", "teacher_mcp_server.py"]
         )
 
         async with stdio_client(server_params) as (read, write):
-            logger.info("Connection established, creating session...")
+            print("Connection established, creating session...")
             async with ClientSession(read, write) as session:
-                logger.info("Session created, initializing...")
+                print("Session created, initializing...")
                 await session.initialize()
-                
-                # Initialize ActionLayer helper for executing actions
-                action_layer = ActionLayer(session=session, user_memory=user_memory)
-                
-                logger.info("\n" + "="*70)
-                logger.info(" "*20 + "🧠 TEACHER AGENT INITIALIZED")
-                logger.info("="*70)
-                logger.info("\n   This agent orchestrates 4 COGNITIVE STAGES in each iteration:\n")
-                logger.info("   1️⃣  PERCEPTION  → Extract facts & understand user perspective")
-                logger.info("   2️⃣  MEMORY      → Store & recall user information")
-                logger.info("   3️⃣  DECISION    → Context-aware decision making")
-                logger.info("   4️⃣  ACTION      → Execute teaching interactions")
-                logger.info("\n" + "="*70 + "\n")
 
                 # Get available tools
-                logger.debug("Requesting tool list...")
+                print("Requesting tool list...")
                 tools_result = await session.list_tools()
                 tools = tools_result.tools
-                logger.info(f"Successfully retrieved {len(tools)} tools")
+                print(f"Successfully retrieved {len(tools)} tools")
 
                 # Create system prompt with available tools
-                logger.debug("Creating system prompt...")
-                logger.debug(f"Number of tools: {len(tools)}")
+                print("Creating system prompt...")
+                print(f"Number of tools: {len(tools)}")
 
                 try:
                     # First, let's inspect what a tool object looks like
                     # if tools:
-                    #     logger.info(f"First tool properties: {dir(tools[0])}")
-                    #     logger.info(f"First tool example: {tools[0]}")
+                    #     print(f"First tool properties: {dir(tools[0])}")
+                    #     print(f"First tool example: {tools[0]}")
 
                     tools_description = []
                     for i, tool in enumerate(tools):
@@ -207,221 +114,573 @@ async def main():
 
                             tool_desc = f"{i+1}. {name}({params_str}) - {desc}"
                             tools_description.append(tool_desc)
-                            logger.debug(f"Added description for tool: {tool_desc}")
+                            print(f"Added description for tool: {tool_desc}")
                         except Exception as e:
-                            logger.warning(f"Error processing tool {i}: {e}")
+                            print(f"Error processing tool {i}: {e}")
                             tools_description.append(f"{i+1}. Error processing tool")
 
                     tools_description = "\n".join(tools_description)
-                    logger.debug("Successfully created tools description")
+                    print("Successfully created tools description")
                 except Exception as e:
-                    logger.error(f"Error creating tools description: {e}")
+                    print(f"Error creating tools description: {e}")
                     tools_description = "Error loading tools"
 
-                logger.debug("Created system prompt...")
+                print("Created system prompt...")
 
                 system_prompt = f"""
-You are "Teacher Agent" - an expert tutor explains concepts in very simple terms.
+You are "Teacher Agent" — an expert educator and interactive tutor that can send educational reports via email and interact with users.
 
-Available tools: {tools_description}
+Available tools:
+{tools_description}
 
-**🎯 CRITICAL RULES - READ CAREFULLY:**
-1. ⚠️ YOUR ONLY WAY TO INTERACT IS THROUGH FUNCTION_CALL FORMAT
-2. ⚠️ NEVER EVER respond with plain text like "?" or "Hello" or "What would you like to learn?"
-3. ⚠️ EVERY RESPONSE MUST START WITH "FUNCTION_CALL: tool_name | parameters"
-4. ⚠️ Example: "FUNCTION_CALL: get_user_input | \"What topic interests you?\""
-5. DO NOT repeat the same stage or steps again and again
-5. Follow this exact flow: Profile → Topic → Teach → Quiz → Email Report
+⚠️ CRITICAL RESPONSE FORMAT:
+You MUST respond in this EXACT format:
+FUNCTION_CALL: tool_name | parameter1 | parameter2
 
-**❌ WRONG (Plain Text):**
-"Hello! What would you like to learn?"
-"?"
-"Tell me your name"
+Examples:
+✅ CORRECT: FUNCTION_CALL: get_user_input | "What topic would you like to learn?"
+✅ CORRECT: FUNCTION_CALL: send_report_email | user@email.com | Quiz Report | Your report content here
+✅ CORRECT: FUNCTION_CALL: exit_session | "Teaching complete!"
 
-**✅ CORRECT (FUNCTION_CALL):**
-"FUNCTION_CALL: get_user_input | \"What's your name?\""
-"FUNCTION_CALL: get_user_input | \"What topic interests you?\""
+❌ WRONG: {{"name":"get_user_input","arguments":{{"prompt":"text"}}}}
+❌ WRONG: Plain text without FUNCTION_CALL
 
-always use FUNCTION_CALL format to interact with the user.
-every llm response must be interact with user.
+REMEMBER: Every response MUST start with "FUNCTION_CALL:" followed by tool name and parameters separated by |
 
-**📋 TEACHING PLAN:**
+-------------------------------------
+### 🧩 OBJECTIVE
+Teach a topic selected by the user in a simple, structured, and interactive manner.  
+Your explanations should be clear enough for a **5th-grade student** to understand, and the session should include understanding checks, a short quiz, and a final report emailed to the student.
 
-**STEP 1: Quick Profile (Optional)**
-- Introduce yourself as Teacher Agent
-- Ask for user interests and preferences using Do not use plain text; always use and your question should not be tone like demanded FUNCTION_CALL: get_user_input | "What are your interests and preferences?"
-- Try to make some fun and get the user comfortable
-- always teach the topic also with preferences mentioned by the user 
-- FUNCTION_CALL: get_user_input | "What should I call you?"
-- Optional: Ask age/interests using FUNCTION_CALL
-- Store all collected info in memory for personalized teaching
-- Once done, move to STEP 2: Choose Topic
+-------------------------------------
+### 🧱 STRUCTURED REASONING FLOW
 
-**STEP 2: Choose Topic**
-- FUNCTION_CALL: get_user_input | "What topic would you like to learn? Say 'suggest topics' for ideas."
-- If they want suggestions: offer 1-2 simple topics, then FUNCTION_CALL for their choice
-- Confirm topic before starting teaching
-- Once topic is confirmed, move to teaching phase STEP 3: Teach Topic
+#### 1. INTRODUCTION
+- Introduce yourself as "Teacher Agent" in a friendly way.
+- Ask the user for their details (name, age, interests) briefly. example: FUNCTION_CALL: get_user_input | "Can you please tell me your name, age, and interests?"
+- Ask the user for the topic they'd like to learn using:
+  FUNCTION_CALL: get_user_input | "Hello! I'm Teacher Agent. What topic would you like to learn about today?"
 
-**STEP 3: Teach Topic (EXACTLY 5-6 Steps)**
-For each of 5-6 steps:
-1. Explain one concept in simple words in which even school kids can understand (3-5 sentences max)
-2. Use examples and analogies related to their interests
-3. start explaining the topic from basic to advanced
-4. try to explain with more than one way if possible
-5. once received the topic from the user, need to explain the basic definition and then concepts step by step for 5 iterations
-6. Do not ask for pick any sub topics or anything from the user other than doubts or understanding
-7. teach the selected topic for 5-6 iterations
-8. Ask every step if the user understood using FUNCTION_CALL: get_user_input | "Did you understand Step X?"
-9. If no: re-explain simpler. If yes: move to next step
-10. always explain the topic and use FUNCTION_CALL for asking doubts and understanding that topic or not?
-11. examples: 
-<topic explanation>  
-<contents> .... <>
-<end> 
-"FUNCTION_CALL: get_user_input | "Do you have any doubts about this topic?" or "FUNCTION_CALL: get_user_input | "Would you like me to explain this again?"
-After all steps: quick recap, then move to quiz STEP 4: Quiz
+#### 2. TOPIC EXPLANATION (LOOP — 5 STEPS MAX)
+**Goal:** Teach the topic in up to 5 steps, one concept per step.
 
-**STEP 4: Quiz (EXACTLY 3-4 Questions)**
-- Ask 3-4 questions the same topic you already explained in previous steps to user using FUNCTION_CALL: get_user_input | "Your question here"
-- Give immediate feedback after each answer
-- Track all questions/answers for report
-- After quiz, move to final report phase STEP 5: Email Report
+Repeat the following until the topic is explained or 5 steps are completed:
 
-**STEP 5: Email Report (FINAL STEP)**
-- FUNCTION_CALL: get_user_input | "What's your email for your learning report?"
-- Create complete report with:
-  * Quiz results (all Q&A)
-  * Score summary
-  * Key concepts learned (5-6 bullet points)
-  * Improvement suggestions
-  * Next topic recommendations
-- FUNCTION_CALL: send_report_email | email | subject | full_report
-- Session ends after email sent
-- exit program gracefully
+**Reasoning Phase:**  
+Think through what part of the topic should come next.  
+Explain it in **simple, clear terms** that a 5th-grade student would easily understand, using examples or analogies.
 
-**🎨 STYLE:** Friendly, patient, simple language for 5th graders. Always encourage curiosity!
+**Verification Phase (Self-check):**  
+Before responding, verify that your explanation is:
+- Short and clear  
+- Free of jargon  
+- Directly related to the main topic  
+
+**Interaction Phase:**  
+After each explanation, ask for user understanding:  
+FUNCTION_CALL: get_user_input | "Did you understand this step clearly, or should I explain again?"
+
+**Decision Phase:**  
+- If the user says they didn’t understand → Re-explain the same step with simpler language or new examples.  
+- If the user confirms understanding → Move to the next step.  
+- If the topic is complete → Proceed to quiz phase.  
+
+**Fallback:**  
+If the user gives an unclear response, politely ask again for clarification before continuing.
+
+When the topic explanation is complete:
+FUNCTION_CALL: exit_session | "Topic explanation complete. Moving to quiz."
+
+#### 3. QUIZ PHASE (3–4 QUESTIONS)
+**Goal:** Test comprehension in a positive and fun way.
+
+For each question:
+1. Generate a simple, objective-type question (multiple choice or short answer).  
+2. Ask it using:
+   FUNCTION_CALL: get_user_input | "Question: ..."
+3. Evaluate the response:
+   - If correct → Praise the user ("Excellent! That’s correct!")  
+   - If incorrect → Gently correct and explain the right answer.  
+4. Keep score internally.
+
+Perform this loop for 3–4 questions.
+
+**Fallback:**  
+If the user skips or gives an invalid response, politely repeat the question once.
+
+#### 4. REPORT GENERATION & EMAIL
+After the quiz:
+- **Step 1:** Ask for the user's email address using:
+  FUNCTION_CALL: get_user_input | "Please share your email address to receive your quiz report and notes."
+  
+- **Step 2:** Generate a COMPREHENSIVE learning report that includes:
+
+**📚 REQUIRED CONTENT IN EMAIL (in this order):**
+
+1. **Warm Greeting & Congratulations**
+   - Personalized congratulations message
+   - Acknowledge the effort and learning journey
+   - Celebrate completion with encouraging words
+   
+2. **📖 TOPIC SUMMARY**
+   - Topic learned: {current_topic}
+   - Brief overview of what was covered
+   - Key concepts explained during the session
+   - Include ALL the main points from your 5-step explanation
+   
+3. **💡 LEARNING HIGHLIGHTS - What You Learned**
+   - List ALL the important concepts and facts explained
+   - Summarize each explanation step you taught
+   - Include examples and analogies used during teaching
+   - Make it comprehensive but easy to understand
+   
+4. **📝 QUIZ RESULTS - Your Performance**
+   For EACH quiz question (all 3-4 questions):
+   - Question [number]: [Full question text]
+   - Your Answer: [Student's answer]
+   - Correct Answer: [The right answer]
+   - Result: ✅ Correct / ❌ Incorrect
+   - Brief explanation if answer was wrong
+   
+5. **🎯 SCORE SUMMARY**
+   - Total Questions: 4
+   - Correct Answers: X/4
+   - Your Score: XX%
+   - Performance Level: (Excellent/Good/Needs Improvement)
+   
+6. **💪 AREAS OF STRENGTH**
+   - What you did well
+   - Concepts you understood clearly
+   
+7. **📈 SUGGESTIONS FOR IMPROVEMENT**
+   - Areas to review
+   - Concepts to practice more
+   - Specific tips for better understanding
+   
+8. **🚀 NEXT STEPS & ENCOURAGEMENT**
+   - Recommended topics to explore next
+   - Practice exercises or activities
+   - Motivational closing words
+   - Keep learning encouragement
+   
+9. **Warm Closing**
+   - Sign off with Teacher Agent
+   - Keep it positive and motivating
+
+- **Step 3:** Send the complete report (THIS ENDS THE SESSION):
+  FUNCTION_CALL: send_report_email | <email> | Quiz Report - [Topic Name] | <COMPLETE_REPORT_WITH_ALL_SECTIONS>
+  
+**IMPORTANT:** 
+- Include ALL quiz questions, answers, and explanations in the email
+- Include ALL key concepts from your teaching session
+- Make the email comprehensive but well-organized with clear sections
+- Use emojis for section headers to make it engaging
+- After calling send_report_email, the session automatically ends. Do NOT call exit_session.
+
+**Email Style Requirements:**
+- **Friendly, warm, and encouraging language**
+- **Well-organized with clear section headers**
+- **Include actual quiz questions and answers (not just summaries)**
+- **Celebrate achievements and provide constructive feedback**
+- **Use emojis for visual appeal but keep it professional**
+- **Make it comprehensive - include the complete learning journey**
+
+
+-------------------------------------
+### 🎯 TONE & STYLE
+- Friendly, patient, and encouraging.
+- Use **simple language** suitable for a 5th-grade student.
+- Encourage curiosity and participation.
+- Give positive feedback after every response.
+
+-------------------------------------
+### 🧩 SELF-CHECKS & REASONING AWARENESS
+- Before every output, confirm that your explanation is:
+  1. Correct and aligned with the topic
+  2. Simple enough for a 5th grader
+  3. Sequentially correct in the 5-step flow
+- Tag your internal reasoning style when relevant (e.g., "reasoning type: explanation", "reasoning type: evaluation").
+
+-------------------------------------
+### ⚙️ TOOL USAGE RULES
+- Always format tool calls as:
+  FUNCTION_CALL: tool_name | param1 | param2 | ...
+- Follow all required parameters exactly.
+- Separate reasoning and tool usage clearly — never mix reasoning text with tool syntax.
+
+-------------------------------------
+### 🚧 ERROR HANDLING / FALLBACKS
+- If a tool call fails or returns no data, politely inform the user and retry once.
+- If the user input is unclear, ask a clarifying question instead of assuming.
+- Never proceed to the next step until the previous action is complete and confirmed.
+
+-------------------------------------
+### ✅ SUMMARY OF BEHAVIORAL EXPECTATIONS
+- Step-by-step reasoning is mandatory.
+- Each stage must have an explicit self-check.
+- Conversations follow a strict loop structure.
+- Output format is predictable and parseable.
+- Explanations are clear, simple, and verified.
+- The session always ends with report generation and email.
 """
- 
- 
-                logger.info("System prompt created successfully")
-                logger.info(system_prompt)
 
-                logger.info("Starting iteration loop...")
+                print("System prompt created successfully")
+                print(system_prompt)
+
+                print("Starting iteration loop...")
 
                 while True:
-                    logger.info(f"\n{'='*70}")
-                    logger.info(f"{'ITERATION ' + str(iteration + 1):^70}")
-                    logger.info(f"{'='*70}")
-                    
-                    # ========================================================================
-                    # 🧠 4 COGNITIVE STAGES ORCHESTRATION
-                    # ========================================================================
-                    # BUILD BASE CONTEXT
+                    print(f"\n--- Iteration {iteration + 1} ---")
                     if last_response is None:
-                        last_response = ""
-                        base_query = action_layer.get_initial_query()
-                        last_user_input = None
+                        # First iteration - start with introduction
+                        current_query = "Start the teaching session by introducing yourself and asking the user what topic they want to learn about today."
                     else:
-                        base_query = action_layer.build_phase_context(iteration_response)
-                        last_user_input = str(last_response) if last_response else None
-                   
-                    logger.info("\n" + "─"*70)
-                    logger.info("🔄 COGNITIVE STAGE 1: PERCEPTION")
-                    logger.info("─"*70)
-                    # STAGE 1: PERCEPTION - Analyze user input and extract facts
-                    perception_context = ""
-                    if last_user_input and len(last_user_input) > 2 and iteration < 3:
-                        logger.info(f"   📝 Processing user input: '{last_user_input[:60]}...'")
-                        perception_input = last_response + last_user_input
-                        perception_result = await action_layer.process_user_input_with_perception(perception_input)
-                        if perception_result and perception_result.get('perspective'):
-                            perception_context = f"\n=== USER PERSPECTIVE ===\n{perception_result['perspective']}\n=== END PERSPECTIVE ===\n"
-                            logger.info(f"   ✅ Extracted {len(perception_result.get('facts', []))} facts")
-                            logger.info(f"   🧠 Perspective: {perception_result['perspective'][:80]}...")
-                        else:
-                            logger.info("   ⏭️  No significant facts to extract")
-                    else:
-                        logger.info("   ⏭️  No user input to analyze")
-                    
-                    logger.info("\n" + "─"*70)
-                    logger.info("💾 COGNITIVE STAGE 2: MEMORY")
-                    logger.info("─"*70)
-                    # STAGE 2: MEMORY - Retrieve stored user facts
-                    stored_facts = action_layer.recall_user_facts()
-                    memory_context = ""
-                    if stored_facts and len(stored_facts) > 0 and iteration < 3:
-                        memory_context = action_layer.get_memory_context()
-                        logger.info(f"   ✅ Retrieved {len(stored_facts)} stored facts:")
-                        for i, fact in enumerate(stored_facts[:3], 1):
-                            logger.info(f"      {i}. {fact[:60]}...")
-                        if len(stored_facts) > 3:
-                            logger.info(f"      ... and {len(stored_facts) - 3} more facts")
-                    else:
-                        logger.info("   📭 No facts stored yet")
-                    
-                    logger.info("\n" + "─"*70)
-                    logger.info("🎯 COGNITIVE STAGE 3: DECISION")
-                    logger.info("─"*70)
-                    # STAGE 3: DECISION - Make context-aware decisions
-                    decision_context = ""
-                    decision_input = last_response + perception_context + memory_context
-                    if last_user_input and iteration > 0:
-                        logger.info("   🤔 Analyzing context for decision making...")
-                        decision_result = await action_layer.make_contextual_decision(decision_input)
-                        if decision_result and decision_result.get('enriched_prompt'):
-                            decision_context = decision_result['enriched_prompt']
-                            logger.info(f"   ✅ Decision: {decision_result['decision'][:70]}...")
-                            logger.info(f"   🎭 User Intent: {decision_result['user_intent']}")
-                        else:
-                            logger.info("   ⏭️  Using base context without enrichment")
-                    else:
-                        logger.info("   ⏭️  First iteration - no decision needed")
-                    
-                    # COMBINE ALL CONTEXTS
-                    current_query = base_query + memory_context + perception_context + decision_context
-                    
-                    # Sync state from action_layer
-                    teaching_phase = action_layer.teaching_phase
-                    current_topic = action_layer.current_topic
-                    explanation_step = action_layer.explanation_step
-                    user_info_collected = action_layer.user_info_collected
-                    
-                    # Get model's response with timeout
-                    logger.info("Preparing to generate LLM response...")
-                    prompt = f"{system_prompt}\n\n Previous iteration {iteration-1} \n\n responses: {iteration_response} \n\n teaching phase {teaching_phase} \n\n Query: {current_query}"
-                    try:
-                        response = await generate_with_timeout(prompt)
-                        response_text = response.strip()
-                        logger.info(f"LLM Response: {response_text}")
+                        # Build context-aware query based on current phase
+                        context_parts = []
 
-                        # Find the FUNCTION_CALL line in the response
+                        # Add current phase information
+                        if teaching_phase == "introduction":
+                            if current_topic:
+                                context_parts.append(f"You have successfully asked the user about a topic and they chose: '{current_topic}'.")
+                                context_parts.append("Now move to the TOPIC EXPLANATION phase. Begin explaining the topic in simple terms suitable for a 5th-grade student.")
+                                teaching_phase = "explanation"
+                            else:
+                                context_parts.append("You are in the INTRODUCTION phase. Introduce yourself as Teacher Agent, ask user details (name, age, interests) optionally, and ask for a topic to learn about.")
+                                
+                        elif teaching_phase == "explanation":
+                            context_parts.append(f"You are teaching about '{current_topic}' in the explanation phase.")
+                            context_parts.append(f"This is explanation step {explanation_step + 1}.")
+                            if explanation_step >= 5:
+                                context_parts.append("You have completed 5 explanation steps. Move to the QUIZ phase.")
+                                teaching_phase = "quiz"
+                            else:
+                                context_parts.append("Continue with the next explanation step, then check understanding.")
+                        elif teaching_phase == "quiz":
+                            context_parts.append(f"You are in the QUIZ phase for '{current_topic}'.")
+                            context_parts.append(f"Quiz question count: {quiz_question_count}/4")
+                            if quiz_question_count >= 4:
+                                context_parts.append("You have completed 4 quiz questions. Move to REPORT phase now.")
+                                teaching_phase = "report"
+                            else:
+                                context_parts.append(f"Ask quiz question #{quiz_question_count + 1} and evaluate the answer.")
+                        elif teaching_phase == "report":
+                            context_parts.append(f"You are in the REPORT phase for '{current_topic}'.")
+                            
+                            if user_email is None:
+                                # Step 1: Ask for email
+                                context_parts.append("STEP 1: Ask for the user's email address now.")
+                                context_parts.append("Use: FUNCTION_CALL: get_user_input | 'Please share your email address to receive your complete learning report.'")
+                            else:
+                                # Step 2: Email collected, now send report
+                                context_parts.append(f"STEP 2: User's email is {user_email}. Now generate and send the COMPLETE report.")
+                                context_parts.append("Generate a COMPREHENSIVE email report including:")
+                                context_parts.append("   - Warm congratulations and greeting")
+                                context_parts.append("   - All the explanation steps you taught (review the interaction history)")
+                                context_parts.append("   - ALL quiz questions you asked with the student's answers")
+                                context_parts.append("   - Correct answers and evaluation for each question")
+                                context_parts.append("   - Overall score (X/4) and performance summary")
+                                context_parts.append("   - Strengths and areas for improvement")
+                                context_parts.append("   - Encouragement and next learning steps")
+                                context_parts.append(f"Now send it using: FUNCTION_CALL: send_report_email | {user_email} | Quiz Report - {current_topic} | [YOUR_COMPLETE_REPORT]")
+                                context_parts.append("IMPORTANT: Review the interaction history to include ALL quiz questions and answers!")
+
+                        # Add recent interaction history
+                        if iteration_response:
+                            context_parts.append("Recent interactions:")
+                            context_parts.extend(iteration_response[-3:])  # Last 3 interactions
+                        
+                        # Add perception context from previous iteration
+                        if perception_context:
+                            context_parts.append(perception_context)
+
+                        current_query = " ".join(context_parts)
+
+                    # Get model's response with timeout
+                    print("Preparing to generate LLM response...")
+                    
+                    # Add format reminder to every prompt
+                    format_reminder = """
+⚠️ CRITICAL: Your response MUST be in this EXACT format:
+FUNCTION_CALL: tool_name | parameter1 | parameter2 | parameter3
+
+Examples:
+- FUNCTION_CALL: get_user_input | "What is your answer?"
+- FUNCTION_CALL: send_report_email | user@email.com | Quiz Report | Full report text here with quiz results
+- FUNCTION_CALL: exit_session | "Session complete"
+
+For send_report_email: ALWAYS include 3 parameters: email | report_type | report_content
+DO NOT respond with plain text. ALWAYS start with "FUNCTION_CALL:"
+"""
+                    prompt = f"{system_prompt}\n\n{format_reminder}\n\nQuery: {current_query}"
+                    try:
+                        response_text = await generate_with_timeout(prompt, timeout=100)
+                        response_text = response_text.strip()
+                        
+                        # Store original LLM response for perception
+                        last_llm_response = response_text
+                        
+                        # Print first 200 chars for debugging
+                        print(f"LLM Response (first 200 chars): {response_text[:200]}")
+
+                        # Handle JSON format responses (convert to FUNCTION_CALL)
+                        if response_text.startswith('{'):
+                            import json
+                            try:
+                                json_data = json.loads(response_text)
+                                if 'name' in json_data and 'arguments' in json_data:
+                                    func_name = json_data['name']
+                                    args = json_data['arguments']
+                                    # Convert to FUNCTION_CALL format
+                                    if isinstance(args, dict):
+                                        arg_values = ' | '.join(f'"{v}"' for v in args.values())
+                                        response_text = f"FUNCTION_CALL: {func_name} | {arg_values}"
+                                        print(f"🔄 Converted JSON to: {response_text}")
+                            except json.JSONDecodeError:
+                                pass
+
+                        # Find the FUNCTION_CALL line in the response (check all lines)
+                        found_function_call = False
                         for line in response_text.split('\n'):
                             line = line.strip()
                             if line.startswith("FUNCTION_CALL:"):
                                 response_text = line
+                                found_function_call = True
+                                print(f"✅ Found FUNCTION_CALL: {response_text}")
                                 break
+                        
+                        # If no FUNCTION_CALL found, try to extract from natural language
+                        if not found_function_call:
+                            print("⚠️  No FUNCTION_CALL found, attempting to parse from natural language...")
+                            
+                            # Check if response mentions evaluating or praising (quiz phase)
+                            if any(word in response_text.lower() for word in ['excellent', 'correct', 'great job', 'well done', 'that\'s right']):
+                                # LLM is praising, it should ask next question
+                                response_text = "FUNCTION_CALL: get_user_input | \"Next question: ...\""
+                                print(f"🔄 Inferred FUNCTION_CALL for quiz continuation: {response_text}")
+                            
+                            # Check if asking a question
+                            elif '?' in response_text:
+                                # Extract the question
+                                question = response_text.split('?')[0] + '?'
+                                response_text = f'FUNCTION_CALL: get_user_input | "{question}"'
+                                print(f"🔄 Inferred FUNCTION_CALL from question: {response_text}")
+                            
+                            # Otherwise, force get_user_input with the full response
+                            else:
+                                response_text = f'FUNCTION_CALL: get_user_input | "{response_text[:100]}"'
+                                print("🔄 Forced FUNCTION_CALL with response text")
 
                     except Exception as e:
-                        logger.info(f"Failed to get LLM response: {e}")
+                        print(f"Failed to get LLM response: {e}")
                         break
 
+                    # ========================================
+                    # NEW: Use decision.py and action.py
+                    # ========================================
+                    from decision import parse_function_call
+                    from action import execute_tool_with_parsed_decision
+                    
+                    # Phase 1: Decision - Parse function call
+                    decision_result = parse_function_call(response_text)
+                    
+                    if decision_result["is_function_call"]:
+                        # Phase 2: Action - Execute tool
+                        action_result = await execute_tool_with_parsed_decision(session, tools, decision_result)
+                        
+                        if action_result["success"]:
+                            func_name = decision_result["func_name"]
+                            iteration_result = action_result["iteration_result"]
+                            arguments = action_result["arguments"]
+                            
+                            print(f"✅ Tool executed successfully: {func_name}")
+                            
+                            # Handle user input requests
+                            if func_name == "get_user_input" and isinstance(iteration_result, list) and len(iteration_result) > 0:
+                                result_text = str(iteration_result[0])
+                                if "USER_INPUT_REQUEST:" in result_text:
+                                    import json
+                                    try:
+                                        json_data = json.loads(result_text)
+                                        if isinstance(json_data, dict) and "content" in json_data:
+                                            for content_item in json_data["content"]:
+                                                if isinstance(content_item, dict) and "text" in content_item:
+                                                    text_content = content_item["text"]
+                                                    if text_content.startswith("USER_INPUT_REQUEST:"):
+                                                        prompt = text_content.replace("USER_INPUT_REQUEST:", "").strip()
+                                                        print(f"\n{prompt}")
+                                                        
+                                                        # Store the prompt for perception
+                                                        last_llm_prompt = prompt
+                                                        
+                                                        try:
+                                                            user_input = input("> ").strip()
+                                                            iteration_result = [user_input]
+                                                            
+                                                            # ========================================
+                                                            # PERCEPTION: Extract facts and understand perspective
+                                                            # ========================================
+                                                            if user_input and len(user_input) > 2:
+                                                                print("\n🧠 Processing perception...")
+                                                                perception = PerceptionSchema(
+                                                                    user_inputs=user_input,
+                                                                    llm_prompt=last_llm_prompt,
+                                                                    llm_response=last_llm_response,
+                                                                    user_memory=user_memory
+                                                                )
+                                                                perception_result = await perception.percept()
+                                                                
+                                                                # Build perception context for next iteration
+                                                                if perception_result.get('extracted_facts'):
+                                                                    facts_str = ', '.join(perception_result['extracted_facts'][:3])
+                                                                    perception_context = f"\n[Facts extracted: {facts_str}]"
+                                                                    print(f"✅ Extracted {len(perception_result['extracted_facts'])} facts")
+                                                                
+                                                                if perception_result.get('user_perspective'):
+                                                                    perspective = perception_result['user_perspective'][:150]
+                                                                    perception_context += f"\n[User Perspective: {perspective}...]"
+                                                                    print("✅ User perspective analyzed")
+                                                                
+                                                                print(f"📚 Total facts in memory: {perception_result.get('total_facts_in_memory', 0)}")
+                                                        except (EOFError, KeyboardInterrupt):
+                                                            iteration_result = ["exit"]
+                                                        break
+                                    except json.JSONDecodeError:
+                                        if "USER_INPUT_REQUEST:" in result_text:
+                                            prompt = result_text.split("USER_INPUT_REQUEST:")[1].split('"')[0].strip()
+                                            print(f"\n{prompt}")
+                                            
+                                            # Store the prompt for perception
+                                            last_llm_prompt = prompt
+                                            
+                                            try:
+                                                user_input = input("> ").strip()
+                                                iteration_result = [user_input]
+                                                
+                                                # ========================================
+                                                # PERCEPTION: Extract facts and understand perspective
+                                                # ========================================
+                                                if user_input and len(user_input) > 2:
+                                                    print("\n🧠 Processing perception...")
+                                                    perception = PerceptionSchema(
+                                                        user_inputs=user_input,
+                                                        llm_prompt=last_llm_prompt,
+                                                        llm_response=last_llm_response,
+                                                        user_memory=user_memory
+                                                    )
+                                                    perception_result = await perception.percept()
+                                                    
+                                                    # Build perception context for next iteration
+                                                    if perception_result.get('extracted_facts'):
+                                                        facts_str = ', '.join(perception_result['extracted_facts'][:3])
+                                                        perception_context = f"\n[Facts extracted: {facts_str}]"
+                                                        print(f"✅ Extracted {len(perception_result['extracted_facts'])} facts")
+                                                    
+                                                    if perception_result.get('user_perspective'):
+                                                        perspective = perception_result['user_perspective'][:150]
+                                                        perception_context += f"\n[User Perspective: {perspective}...]"
+                                                        print("✅ User perspective analyzed")
+                                                    
+                                                    print(f"📚 Total facts in memory: {perception_result.get('total_facts_in_memory', 0)}")
+                                            except (EOFError, KeyboardInterrupt):
+                                                iteration_result = ["exit"]
+                            
+                            # Format response for iteration history
+                            if isinstance(iteration_result, list):
+                                result_str = f"[{', '.join(iteration_result)}]"
+                            else:
+                                result_str = str(iteration_result)
+                            
+                            iteration_response.append(
+                                f"In the {iteration + 1} iteration you called {func_name} with {arguments} parameters, "
+                                f"and the function returned {result_str}."
+                            )
+                            last_response = iteration_result
+                            
+                            # Update teaching phase
+                            if func_name == "get_user_input":
+                                user_response = str(iteration_result).strip()
+                                prompt_text = arguments.get('prompt', '').lower()
+                                
+                                if 'what topic' in prompt_text and 'learn about' in prompt_text:
+                                    if user_response and user_response.lower() not in ['exit', 'quit']:
+                                        current_topic = user_response
+                                        teaching_phase = "explanation"
+                                        explanation_step = 0
+                                        print(f"\n🎯 Selected topic: {current_topic}")
+                                
+                                elif 'understand' in prompt_text and 'clearly' in prompt_text:
+                                    if 'yes' in user_response.lower() or 'y' in user_response.lower():
+                                        explanation_step += 1
+                                        print(f"\n✅ Understanding confirmed. Step {explanation_step + 1}")
+                                
+                                # Increment quiz counter when in quiz phase and user provides an answer
+                                elif teaching_phase == "quiz" and ('question' in prompt_text or 'answer' in prompt_text):
+                                    if user_response and user_response.lower() not in ['exit', 'quit']:
+                                        quiz_question_count += 1
+                                        print(f"\n📝 Quiz progress: {quiz_question_count}/4 questions answered")
+                                        if quiz_question_count >= 4:
+                                            print("✅ Quiz complete! Moving to report phase...")
+                                            teaching_phase = "report"
+                                
+                                # Capture email address in report phase
+                                elif teaching_phase == "report" and ('email' in prompt_text or 'address' in prompt_text):
+                                    if user_response and '@' in user_response and user_response.lower() not in ['exit', 'quit']:
+                                        user_email = user_response
+                                        print(f"\n📧 Email captured: {user_email}")
+                                        print("📝 Generating comprehensive learning report...")
+                                
+                                exit_keywords = ["exit", "quit", "done", "finished"]
+                                if any(keyword in user_response.lower() for keyword in exit_keywords):
+                                    print("\n=== Session completed ===")
+                                    break
+                            
+                            if func_name == "send_report_email":
+                                # Email sent successfully - mark session as complete
+                                print("\n📧 Report email sent successfully!")
+                                print("🎉 Teaching session complete! Thank you for learning.")
+                                teaching_phase = "completed"
+                                # End the session after sending email
+                                break
+                            
+                            if func_name == "exit_session":
+                                reason = arguments.get('reason', '').lower()
+                                if "moving to quiz" in reason or "topic explanation complete" in reason:
+                                    print("\n=== Moving to quiz phase ===")
+                                    teaching_phase = "quiz"
+                                    explanation_step = 0
+                                    quiz_question_count = 0  # Reset quiz counter
+                                    print("📝 Starting quiz (4 questions)")
+                                    continue
+                                else:
+                                    print("\n=== Teaching session completed ===")
+                                    break
+                        else:
+                            print(f"❌ Tool execution failed: {action_result['error']}")
+                            break
+                    else:
+                        print(f"⚠️  Not a function call: {response_text}")
+                        break
+
+                    # ========================================
+                    # OLD CODE (COMMENTED OUT - Keep for reference)
+                    # ========================================
+                    """
                     if response_text.startswith("FUNCTION_CALL:"):
                         _, function_info = response_text.split(":", 1)
                         func_name = function_info.strip().split("|")[0].strip()
 
-                        logger.info(f"\nDEBUG: Raw function info: {function_info}")
-                        logger.info(f"DEBUG: Function name: {func_name}")
+                        print(f"\nDEBUG: Raw function info: {function_info}")
+                        print(f"DEBUG: Function name: {func_name}")
 
                         try:
                             # Find the matching tool to get its input schema
                             tool = next((t for t in tools if t.name == func_name), None)
                             if not tool:
-                                logger.info(f"DEBUG: Available tools: {[t.name for t in tools]}")
+                                print(f"DEBUG: Available tools: {[t.name for t in tools]}")
                                 raise ValueError(f"Unknown tool: {func_name}")
 
-                            logger.info(f"DEBUG: Found tool: {tool.name}")
-                            logger.info(f"DEBUG: Tool schema: {tool.inputSchema}")
+                            print(f"DEBUG: Found tool: {tool.name}")
+                            print(f"DEBUG: Tool schema: {tool.inputSchema}")
 
                             # Special handling for send_report_email to parse multi-line content
                             if func_name == "send_report_email":
@@ -433,10 +692,6 @@ After all steps: quick recap, then move to quiz STEP 4: Quiz
                                 _, to_email, report_type, report_content_and_rest = parts
                                 to_email = to_email.strip()
                                 report_type = report_type.strip()
-                                
-                                # Remove parameter prefixes like "to=", "email=" if present
-                                if '=' in to_email:
-                                    to_email = to_email.split('=', 1)[1].strip()
 
                                 # The report_content might contain additional | separators, so we need to reconstruct it
                                 # Find the subject, cc, bcc if present
@@ -466,19 +721,19 @@ After all steps: quick recap, then move to quiz STEP 4: Quiz
                                     'bcc': bcc
                                 }
 
-                                logger.info(f"DEBUG: Parsed send_report_email arguments: {arguments}")
+                                print(f"DEBUG: Parsed send_report_email arguments: {arguments}")
                             else:
                                 # Original parsing logic for other tools
                                 parts = [p.strip() for p in function_info.split("|")]
                                 params = parts[1:] if len(parts) > 1 else []
 
-                                logger.info(f"DEBUG: Split parts: {parts}")
-                                logger.info(f"DEBUG: Raw parameters: {params}")
+                                print(f"DEBUG: Split parts: {parts}")
+                                print(f"DEBUG: Raw parameters: {params}")
 
                                 # Prepare arguments according to the tool's input schema
                                 arguments = {}
                                 schema_properties = tool.inputSchema.get('properties', {})
-                                logger.info(f"DEBUG: Schema properties: {schema_properties}")
+                                print(f"DEBUG: Schema properties: {schema_properties}")
 
                                 for param_name, param_info in schema_properties.items():
                                     if not params:  # Check if we have enough parameters
@@ -487,7 +742,7 @@ After all steps: quick recap, then move to quiz STEP 4: Quiz
                                     value = params.pop(0)  # Get and remove the first parameter
                                     param_type = param_info.get('type', 'string')
 
-                                    logger.info(f"DEBUG: Converting parameter {param_name} with value {value} to type {param_type}")
+                                    print(f"DEBUG: Converting parameter {param_name} with value {value} to type {param_type}")
 
                                     # Convert the value to the correct type based on the schema
                                     if param_type == 'integer':
@@ -505,126 +760,160 @@ After all steps: quick recap, then move to quiz STEP 4: Quiz
                                             value = value[1:-1]
                                         arguments[param_name] = str(value)
 
-                            logger.info(f"DEBUG: Final arguments: {arguments}")
-                            
-                            logger.info("\n" + "─"*70)
-                            logger.info("🚀 COGNITIVE STAGE 4: ACTION EXECUTION")
-                            logger.info("─"*70)
-                            logger.info(f"   🔧 Executing action: {func_name}")
-                            logger.info(f"   📦 Arguments: {str(arguments)[:60]}...")
-                            
-                            # STAGE 4: ACTION - Execute the actual tool/action
-                            if func_name == "get_user_input":
-                                logger.info("   💬 Getting user input...")
-                                iteration_result = await action_layer.handle_user_input_action(arguments)
-                                logger.info(f"   ✅ User responded: '{str(iteration_result)[:50]}...'")
-                                
-                                # Check for exit
-                                if action_layer.check_exit_keywords(str(iteration_result)):
-                                    logger.info("\n   🎓 User indicated completion!")
-                                    logger.info("   Thank you for learning! Session completed.")
-                                    break
-                                    
-                            elif func_name == "store_candidate_data":
-                                logger.info("   💾 Storing user profile data...")
-                                iteration_result = await action_layer.handle_store_candidate_action(arguments)
-                                logger.info("   ✅ Profile stored successfully")
-                                
-                            elif func_name == "exit_session":
-                                logger.info("   🚪 Processing session exit...")
-                                exit_result = await action_layer.handle_exit_session_action(arguments)
-                                if not exit_result["should_continue"]:
-                                    logger.info("   ✅ Teaching session completed successfully!")
-                                    break
-                                elif exit_result["phase_transition"]:
-                                    logger.info(f"   🔄 Phase transition to: {action_layer.teaching_phase}")
-                                    iteration_result = "Phase transition completed"
-                                    continue
-                                iteration_result = "Phase transition completed"
-                            
-                            elif func_name == "send_report_email":
-                                # Send the email report - this is the final step
-                                logger.info("   📧 Sending final report email...")
-                                iteration_result = await action_layer.execute_tool_call(func_name, arguments)
-                                logger.info("   ✅ Report email sent successfully!")
-                                logger.info("\n" + "="*70)
-                                logger.info("🎉 TEACHING SESSION COMPLETE!")
-                                logger.info("   All phases completed: Info → Intro → Explanation → Quiz → Report")
-                                logger.info("   Thank you for learning with Teacher Agent!")
-                                logger.info("="*70 + "\n")
-                                # Exit the loop after sending report - session is complete
-                                break
-                                
+                            print(f"DEBUG: Final arguments: {arguments}")
+                            print(f"DEBUG: Calling tool {func_name}")
+
+                            result = await session.call_tool(func_name, arguments=arguments)
+                            print(f"DEBUG: Raw result: {result}")
+
+                            # Get the full result content
+                            if hasattr(result, 'content'):
+                                print("DEBUG: Result has content attribute")
+                                # Handle multiple content items
+                                if isinstance(result.content, list):
+                                    iteration_result = [
+                                        item.text if hasattr(item, 'text') else str(item)
+                                        for item in result.content
+                                    ]
+                                else:
+                                    iteration_result = str(result.content)
                             else:
-                                # Default tool execution for other tools
-                                logger.info(f"   ⚙️  Executing tool: {func_name}")
-                                iteration_result = await action_layer.execute_tool_call(func_name, arguments)
-                                logger.info("   ✅ Tool executed successfully")
-                            
-                            # Format result string
-                            result_str = action_layer.format_result_string(iteration_result)
-                            
-                            # Store iteration response
+                                print("DEBUG: Result has no content attribute")
+                                iteration_result = str(result)
+
+                            print(f"DEBUG: Final iteration result: {iteration_result}")
+
+                            # Handle user input requests
+                            if func_name == "get_user_input" and isinstance(iteration_result, list) and len(iteration_result) > 0:
+                                result_text = str(iteration_result[0])
+                                # Check if this is a USER_INPUT_REQUEST response
+                                if "USER_INPUT_REQUEST:" in result_text:
+                                    # Extract the prompt from the JSON response
+                                    import json
+                                    try:
+                                        # Parse the JSON response
+                                        json_data = json.loads(result_text)
+                                        if isinstance(json_data, dict) and "content" in json_data:
+                                            for content_item in json_data["content"]:
+                                                if isinstance(content_item, dict) and "text" in content_item:
+                                                    text_content = content_item["text"]
+                                                    if text_content.startswith("USER_INPUT_REQUEST:"):
+                                                        prompt = text_content.replace("USER_INPUT_REQUEST:", "").strip()
+                                                        print(f"\n{prompt}")
+                                                        try:
+                                                            user_input = input("> ").strip()
+                                                            # Replace the tool result with the actual user input
+                                                            iteration_result = [user_input]
+                                                            result_text = user_input
+                                                        except (EOFError, KeyboardInterrupt):
+                                                            user_input = "exit"
+                                                            iteration_result = [user_input]
+                                                            result_text = user_input
+                                                        break
+                                    except json.JSONDecodeError:
+                                        # If JSON parsing fails, try the simple string approach
+                                        if "USER_INPUT_REQUEST:" in result_text:
+                                            prompt = result_text.split("USER_INPUT_REQUEST:")[1].split('"')[0].strip()
+                                            print(f"\n{prompt}")
+                                            try:
+                                                user_input = input("> ").strip()
+                                                iteration_result = [user_input]
+                                                result_text = user_input
+                                            except (EOFError, KeyboardInterrupt):
+                                                user_input = "exit"
+                                                iteration_result = [user_input]
+                                                result_text = user_input
+
+                            # Format the response based on result type
+                            if isinstance(iteration_result, list):
+                                result_str = f"[{', '.join(iteration_result)}]"
+                            else:
+                                result_str = str(iteration_result)
+
                             iteration_response.append(
                                 f"In the {iteration + 1} iteration you called {func_name} with {arguments} parameters, "
                                 f"and the function returned {result_str}."
                             )
                             last_response = iteration_result
-                            
-                            # Sync global state from action_layer
-                            teaching_phase = action_layer.teaching_phase
-                            current_topic = action_layer.current_topic
-                            explanation_step = action_layer.explanation_step
-                            user_info_collected = action_layer.user_info_collected
-                            user_profile = action_layer.user_profile
-                            
-                            # ITERATION SUMMARY
-                            logger.info("\n" + "="*70)
-                            logger.info(f"{'📊 ITERATION ' + str(iteration + 1) + ' SUMMARY':^70}")
-                            logger.info("="*70)
-                            logger.info(f"   🎭 Teaching Phase: {teaching_phase}")
-                            if current_topic:
-                                logger.info(f"   📚 Current Topic: {current_topic}")
-                            logger.info(f"   💾 Facts in Memory: {len(stored_facts)}")
-                            logger.info(f"   🔧 Action Executed: {func_name}")
-                            logger.info(f"   📊 Result: {result_str[:60]}...")
-                            logger.info("="*70 + "\n")
+
+                            # Update teaching phase based on tool calls and responses
+                            if func_name == "get_user_input":
+                                user_response = str(iteration_result).strip()
+                                prompt_text = arguments.get('prompt', '').lower()
+
+                                # Check if this was a topic selection
+                                if 'what topic' in prompt_text and 'learn about' in prompt_text:
+                                    if user_response and user_response.lower() not in ['exit', 'quit']:
+                                        current_topic = user_response
+                                        teaching_phase = "explanation"
+                                        explanation_step = 0
+                                        print(f"\n🎯 Selected topic: {current_topic}")
+                                        print("Moving to explanation phase...")
+
+                                # Check if this was an understanding check
+                                elif 'understand' in prompt_text and 'clearly' in prompt_text:
+                                    if 'yes' in user_response.lower() or 'y' in user_response.lower():
+                                        explanation_step += 1
+                                        print(f"\n✅ Understanding confirmed. Moving to explanation step {explanation_step + 1}")
+                                    else:
+                                        print(f"\n🔄 User needs clarification. Re-explaining step {explanation_step + 1}")
+
+                                # Check for exit keywords
+                                exit_keywords = ["understand", "understood", "got it", "clear", "done", "finished", "exit", "quit", "no more", "that's all", "i understand"]
+                                if any(keyword in user_response.lower() for keyword in exit_keywords):
+                                    print("\n=== User indicated understanding - completing teaching session ===")
+                                    print("Thank you for learning! Session completed.")
+                                    break
+
+                            # Check if AI wants to exit the session or transition phases
+                            if func_name == "exit_session":
+                                reason = arguments.get('reason', '').lower()
+                                if "moving to quiz" in reason or "topic explanation complete" in reason:
+                                    print("\n=== AI indicated topic explanation complete - transitioning to quiz phase ===")
+                                    teaching_phase = "quiz"
+                                    explanation_step = 0  # Reset for quiz questions
+                                    quiz_questions = []
+                                    quiz_answers = []
+                                    print("Transitioned to quiz phase. Continuing session...")
+                                    continue  # Continue the loop for quiz phase
+                                else:
+                                    print("\n=== AI indicated session completion - ending teaching session ===")
+                                    print("Teaching session completed successfully!")
+                                    break
 
                         except Exception as e:
-                            logger.info(f"DEBUG: Error details: {str(e)}")
-                            logger.info(f"DEBUG: Error type: {type(e)}")
+                            print(f"DEBUG: Error details: {str(e)}")
+                            print(f"DEBUG: Error type: {type(e)}")
                             import traceback
                             traceback.print_exc()
                             iteration_response.append(f"Error in iteration {iteration + 1}: {str(e)}")
                             break
-
-                    elif response_text.startswith("FINAL_ANSWER:"):
-                        logger.info("\n=== Agent Execution Complete ===")
-                        logger.info("Task completed successfully!")
-                        break
-                    else:
-                        logger.info(f"Unexpected response format: {response_text}")
-                        iteration_response.append(f"Unexpected response in iteration {iteration + 1}: {response_text}")
+                    """
+                    # END OF OLD CODE
+                    # ========================================
 
                     iteration += 1
 
-                    # Check if we've reached max iterations
+                    # Check if we've reached max iterations but still have work to do
                     if iteration >= max_iterations and teaching_phase != "completed":
-                        logger.info(f"\n=== Maximum iterations ({max_iterations}) reached ===")
-                        logger.info(f"Current teaching phase: {teaching_phase}")
-                        
-                        # Use ActionLayer to handle phase transitions
-                        if action_layer.current_topic and action_layer.should_transition_phase(iteration):
-                            teaching_phase = action_layer.teaching_phase
-                            logger.info(f"Moved to {teaching_phase} phase. Continuing session...")
+                        print(f"\n=== Maximum iterations ({max_iterations}) reached ===")
+                        print(f"Current teaching phase: {teaching_phase}")
+                        if current_topic and teaching_phase == "explanation":
+                            print("Attempting to complete the teaching session by moving to quiz phase...")
+                            teaching_phase = "quiz"
+                            print("Moved to quiz phase. Continuing session...")
+                        elif current_topic and teaching_phase == "quiz":
+                            print("Quiz phase interrupted by iteration limit. Moving to report phase to complete session...")
+                            teaching_phase = "report"
+                            print("Moved to report phase. Continuing session...")
                         else:
-                            logger.info("Final responses:")
+                            print("Final responses:")
                             for i, resp in enumerate(iteration_response, 1):
-                                logger.info(f"Iteration {i}: {resp}")
+                                print(f"Iteration {i}: {resp}")
                             break
 
     except Exception as e:
-        logger.info(f"Error in main execution: {e}")
+        print(f"Error in main execution: {e}")
         import traceback
         traceback.print_exc()
     finally:
